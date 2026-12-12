@@ -522,8 +522,8 @@ function defaultState() {
     layoutOrder: ['sec-hero', 'sec-wallets', 'sec-pockets', 'sec-budgets', 'sec-assets', 'sec-transactions', 'sec-wishlist'],
     monthlyExpense: 1500,
     btcPrice: 60000,
-    customCats: {}, // Ще пази новите категории от Excel
-    customIncCats: {}, // Нови категории за приходи
+    customCats: {}, 
+    customIncCats: {}, 
     budgets: {
       housing: { amount: 1200, period: 'monthly' },
       food: { amount: 100, period: 'weekly' }
@@ -570,14 +570,12 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const s = JSON.parse(raw);
-    // Зареждаме custom категориите в глобалните обекти
     if(s.customCats) Object.assign(CATEGORIES, s.customCats);
     if(s.customIncCats) Object.assign(INCOME_CATEGORIES, s.customIncCats);
     return s;
   } catch { return defaultState(); }
 }
 function saveState(s) { 
-  // Записваме и всички добавени custom категории
   s.customCats = {};
   s.customIncCats = {};
   
@@ -674,7 +672,12 @@ window.switchTab = (tabId) => {
   document.querySelectorAll('.bottom-nav button').forEach(el => el.classList.remove('active'));
   
   document.getElementById('tab-' + tabId).classList.add('active');
-  document.querySelector(`.bottom-nav button[onclick="switchTab('${tabId}')"]`).classList.add('active');
+  
+  const tabs = ['home', 'stats', 'settings'];
+  const idx = tabs.indexOf(tabId);
+  if (idx > -1) {
+    document.querySelectorAll('.bottom-nav button')[idx].classList.add('active');
+  }
 
   const layoutBtn = document.getElementById('layoutBtn');
   if (tabId === 'home') {
@@ -684,6 +687,15 @@ window.switchTab = (tabId) => {
     document.body.classList.remove('edit-layout');
     layoutBtn.textContent = '🔀 Подредба';
     layoutBtn.classList.remove('edit-active');
+  }
+
+  // Fix hidden tab rendering issue for Chart.js
+  if (tabId === 'stats') {
+    setTimeout(() => {
+      const s = loadState();
+      renderStatistics(s);
+      renderChart(s);
+    }, 50);
   }
 };
 
@@ -1430,7 +1442,6 @@ document.getElementById('excelImportFile').onchange = (e) => {
       
       let importCount = 0;
 
-      // Helper functions for import
       const getOrCreateWallet = (name) => {
         let w = s.wallets.find(x => x.name.toLowerCase() === name.toLowerCase());
         if (!w) {
@@ -1448,7 +1459,6 @@ document.getElementById('excelImportFile').onchange = (e) => {
         const existingKey = Object.keys(dict).find(k => dict[k].label.toLowerCase() === cleanName.toLowerCase());
         if (existingKey) return existingKey;
 
-        // Create new
         const newKey = 'custom_' + cleanName.replace(/\s+/g, '_').toLowerCase();
         const newObj = { label: cleanName, icon: '🏷️' };
         if (isIncome) INCOME_CATEGORIES[newKey] = newObj;
@@ -1459,10 +1469,9 @@ document.getElementById('excelImportFile').onchange = (e) => {
       // 1. РАЗХОДИ
       if (workbook.Sheets['Разходи']) {
         const rows = XLSX.utils.sheet_to_json(workbook.Sheets['Разходи'], {header: 1, raw: false});
-        // Започваме от ред 3 (индекс 2)
         for (let i = 2; i < rows.length; i++) {
           const row = rows[i];
-          if (!row[0] || !row[3]) continue; // няма дата или сума
+          if (!row[0] || !row[3]) continue; 
 
           const date = row[0].split(' ')[0];
           const catName = row[1] || 'Други';
@@ -1521,7 +1530,7 @@ document.getElementById('excelImportFile').onchange = (e) => {
           const date = row[0].split(' ')[0];
           const fromName = row[1];
           const toName = row[2];
-          const amount = parseFloat(row[3]) || 0; // В евро
+          const amount = parseFloat(row[3]) || 0;
           const comment = row[7] || 'Вътрешен трансфер';
 
           if (amount <= 0) continue;
@@ -1544,8 +1553,6 @@ document.getElementById('excelImportFile').onchange = (e) => {
       saveState(s);
       render();
       toast(`Успешно импортирани ${importCount} записа от Excel!`, 'success');
-      
-      // Reset input
       e.target.value = '';
 
     } catch (err) {
