@@ -24,13 +24,21 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 16px 80px;-webkit-tap-highlight-color:transparent}
-.app{max-width:1100px;margin:0 auto}
+.app{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;}
 
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px}
-header h1{font-size:20px;font-weight:700;letter-spacing:-.02em}
-header .actions{display:flex;gap:8px;flex-wrap:wrap}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;order:-1;}
+header h1{font-size:20px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;}
+header .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
 header button{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:6px}
 header button:hover{background:var(--surface2);border-color:#2f3d4f}
+header button.btn-layout{background:var(--accent);color:#fff;border:none;}
+header button.btn-layout.edit-active{background:var(--green);}
+
+/* LAYOUT CONTROLS */
+.layout-controls{display:none; gap:6px; margin-bottom:10px; justify-content:flex-end;}
+body.edit-layout .layout-controls{display:flex;}
+.layout-controls button{background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px;}
+.layout-controls button:active{background:var(--accent);}
 
 .hero{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(99,102,241,.04));border:1px solid var(--border);border-radius:20px;padding:30px 24px;text-align:center;margin-bottom:20px;position:relative;overflow:hidden}
 .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% -20%,rgba(139,92,246,.15),transparent 60%);pointer-events:none}
@@ -55,7 +63,8 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;margin-bottom:20px}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
-.section-head h2{font-size:16px;font-weight:700}
+.section-head h2{font-size:16px;font-weight:700; display:flex; align-items:center; gap:8px;}
+.section-head h2 svg{width:20px; height:20px;}
 .btn-add{background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
 .btn-add:hover{background:#7c3aed}
 .btn-sm{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer}
@@ -98,8 +107,21 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
 .wallet-info{display:flex;align-items:center;gap:12px;flex:1;}
 .wallet-icon{font-size:24px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--surface);border-radius:10px;}
 .wallet-name{font-weight:600;font-size:15px;}
-.wallet-pct{font-size:11px;color:var(--muted);margin-top:2px;}
+.wallet-pct{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
 .wallet-amount{font-weight:700;font-size:16px;text-align:right;}
+
+/* POCKETS */
+.pocket-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:8px;display:flex;flex-direction:column;gap:10px;}
+.pocket-header{display:flex;justify-content:space-between;align-items:center;}
+.pocket-info{display:flex;align-items:center;gap:12px;}
+.pocket-icon{font-size:24px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--surface);border-radius:10px;}
+.pocket-name{font-weight:600;font-size:15px;}
+.pocket-wallet{font-size:11px;color:var(--muted);margin-top:2px;}
+.pocket-amount{font-weight:700;font-size:16px;text-align:right;}
+.pocket-target{font-size:11px;color:var(--muted);margin-top:2px;}
+.pocket-bar-wrap{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.pocket-bar-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s;}
+.pocket-actions{display:flex;gap:6px;margin-top:4px;}
 
 /* CHARTS */
 .chart-wrap{position:relative;height:240px;}
@@ -183,6 +205,7 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
   <header>
     <h1>💸 Моят dashboard</h1>
     <div class="actions">
+      <button id="layoutBtn" class="btn-layout">🔀 Подредба</button>
       <button id="exportBtn">⬇️ Експорт</button>
       <button id="importBtn">⬆️ Импорт</button>
       <input type="file" id="importFile" accept=".json" hidden>
@@ -191,7 +214,11 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
   </header>
 
   <!-- HERO -->
-  <section class="hero">
+  <section class="hero" id="sec-hero">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-hero', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-hero', 1)">⬇️ Надолу</button>
+    </div>
     <div class="hero-label">Общо нетно богатство</div>
     <div class="hero-value" id="heroNetWorth">0 €</div>
     <div class="hero-sub">
@@ -199,7 +226,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
       <div>📈 Инвестиции<span id="heroInvest">0 €</span></div>
     </div>
     
-    <!-- MONTHS OF LIFE SECTION -->
     <div class="runway-grid">
       <div class="runway-card" onclick="openExpenseModal()">
         <div class="runway-title">⏳ Общо месеци живот <span style="color:var(--text);font-size:10px;" id="currentExpenseLbl">1500 €/мес</span></div>
@@ -215,7 +241,11 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
   </section>
 
   <!-- WALLETS -->
-  <section class="card">
+  <section class="card" id="sec-wallets">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-wallets', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-wallets', 1)">⬇️ Надолу</button>
+    </div>
     <div class="section-head">
       <h2>💳 Моите пари (Сметки)</h2>
       <div style="display:flex;gap:8px">
@@ -226,8 +256,28 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
     <div id="walletsList"></div>
   </section>
 
+  <!-- POCKETS -->
+  <section class="card" id="sec-pockets">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-pockets', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-pockets', 1)">⬇️ Надолу</button>
+    </div>
+    <div class="section-head">
+      <h2>💼 Джобове (Спестявания)</h2>
+      <button class="btn-add" onclick="openPocketModal()">+ Джоб</button>
+    </div>
+    <div style="font-size:11px; color:var(--muted); margin-bottom:12px; line-height:1.4;">
+      Джобовете са "виртуални пликове" в реалните ти сметки. Парите стоят в Револют/Кеш, но са заключени за конкретна цел (напр. Почивка).
+    </div>
+    <div id="pocketsList"></div>
+  </section>
+
   <!-- EXPENSES CHART -->
-  <section class="card">
+  <section class="card" id="sec-expenses">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-expenses', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-expenses', 1)">⬇️ Надолу</button>
+    </div>
     <div class="section-head">
       <h2>📊 Разходи по категории</h2>
     </div>
@@ -245,7 +295,11 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
   </section>
 
   <!-- HISTORY CHART -->
-  <section class="card">
+  <section class="card" id="sec-history">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-history', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-history', 1)">⬇️ Надолу</button>
+    </div>
     <div class="section-head">
       <h2>📈 История и Статистика</h2>
       <button class="btn-add" id="snapBtn">📸 Ръчен запис</button>
@@ -256,13 +310,16 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
     </div>
     <div class="chart-wrap" style="height:200px;"><canvas id="chart"></canvas></div>
     
-    <!-- DOCUMENTED RUNWAY HISTORY LIST -->
     <h4 style="font-size:13px; margin-top:20px; color:var(--muted);">📋 Документална история на месеците живот:</h4>
     <div class="history-list" id="runwayHistoryList"></div>
   </section>
 
   <!-- BUDGETS -->
-  <section class="card">
+  <section class="card" id="sec-budgets">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-budgets', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-budgets', 1)">⬇️ Надолу</button>
+    </div>
     <div class="section-head">
       <h2>🎯 Бюджети</h2>
       <button class="btn-add" onclick="openBudgetModal()">+ Бюджет</button>
@@ -271,7 +328,11 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
   </section>
 
   <!-- ASSETS -->
-  <section class="card">
+  <section class="card" id="sec-assets">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-assets', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-assets', 1)">⬇️ Надолу</button>
+    </div>
     <div class="section-head">
       <h2>📊 Портфолио</h2>
       <div style="display:flex;gap:8px">
@@ -286,7 +347,11 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
   </section>
 
   <!-- TRANSACTIONS -->
-  <section class="card">
+  <section class="card" id="sec-transactions">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-transactions', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-transactions', 1)">⬇️ Надолу</button>
+    </div>
     <div class="section-head">
       <h2>📝 Дневник</h2>
       <button class="btn-add" onclick="openTxModal()">+ Запис</button>
@@ -302,9 +367,19 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
   </section>
 
   <!-- WISHLIST (BITCOIN STANDARD) -->
-  <section class="card">
+  <section class="card" id="sec-wishlist">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-wishlist', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-wishlist', 1)">⬇️ Надолу</button>
+    </div>
     <div class="section-head">
-      <h2>🎯 Желания (в Биткойн)</h2>
+      <h2>
+        <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="16" fill="#f7931a"/>
+          <path fill="#fff" d="M22.5 14.1c.3-2.1-1.3-3.2-3.5-3.9l.7-2.8-1.8-.4-.7 2.7c-.5-.1-1-.2-1.5-.3l.7-2.7-1.8-.4-.7 2.8c-.4-.1-.8-.2-1.2-.3l-2.4-.6-.4 1.9s1.3.3 1.3.3c.7.2.9.7.8 1.1l-.8 3.4c.1 0 .1.1.2.1l-.3-.1-.9 3.7c-.1.2-.2.5-.7.4 0 0-1.3-.3-1.3-.3l-.8 2 2.3.6c.4.1.8.2 1.3.3l-.7 2.9 1.8.4.7-2.8c.5.1 1 .2 1.5.3l-.7 2.8 1.8.4.7-2.9c2.8.5 4.9.3 5.8-2.2.7-2-.1-3.1-1.5-3.8 1.1-.3 1.9-1 2.1-2.7zm-4.7 4.8c-.6 2.3-4.3 1.1-5.5.8l.9-3.8c1.2.3 5.1.9 4.6 3zm.6-4.7c-.5 2-3.9 1-4.9.7l.8-3.5c1 .2 4.6.8 4.1 2.8z"/>
+        </svg>
+        Биткойн Стандарт
+      </h2>
       <button class="btn-add" onclick="openWishModal()">+ Желание</button>
     </div>
     <div style="font-size:11px; color:var(--muted); margin-bottom:12px; line-height:1.4;">
@@ -344,7 +419,7 @@ const ASSET_TYPES = {
   etf: { label: 'ETF', icon: '📊' },
   gold: { label: 'Злато/Петрол', icon: '🥇' }
 };
-const STORAGE_KEY = 'finance_dashboard_v12';
+const STORAGE_KEY = 'finance_dashboard_v14';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const fmtEur = n => new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', maximumFractionDigits:0 }).format(n);
 const fmtEur2 = n => new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR' }).format(n);
@@ -356,7 +431,7 @@ let currentExpFilter = 'monthly';
 let currentExpMonth = '';
 let currentTxFilter = 'monthly';
 let currentTxMonth = '';
-let currentChartMode = 'networth'; // 'networth' or 'months'
+let currentChartMode = 'networth';
 
 // ========== DATE HELPERS ==========
 function getPeriodStart(period) {
@@ -372,7 +447,7 @@ function getPeriodStart(period) {
   if (period === 'yearly') {
     return new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
   }
-  return '1970-01-01'; // all
+  return '1970-01-01';
 }
 
 function filterData(dataArray, dateKey, period, specificMonth) {
@@ -386,7 +461,8 @@ function filterData(dataArray, dateKey, period, specificMonth) {
 // ========== STATE ==========
 function defaultState() {
   return {
-    version: 12,
+    version: 14,
+    layoutOrder: ['sec-hero', 'sec-wallets', 'sec-pockets', 'sec-expenses', 'sec-history', 'sec-budgets', 'sec-assets', 'sec-transactions', 'sec-wishlist'],
     monthlyExpense: 1500,
     btcPrice: 60000,
     budgets: {
@@ -398,28 +474,22 @@ function defaultState() {
       { id: 'w2', name: 'Кеш', icon: '💵', balance: 200 },
       { id: 'w3', name: 'Кредитна', icon: '💳', balance: -350 } 
     ],
+    pockets: [
+      { id: 'p1', name: 'Почивка', icon: '🌴', target: 1000, walletId: 'w1', balance: 300 }
+    ],
     assets: [
       { id: 'a1', type:'crypto', symbol:'BTC', name:'Bitcoin', currentPrice: 60000 },
       { id: 'a2', type:'etf', symbol:'VWCE.DE', name:'Vanguard FTSE All-World', currentPrice: 118 },
       { id: 'a3', type:'stock', symbol:'MSTR', name:'Strategy', currentPrice: 180 },
-      { id: 'a4', type:'stock', symbol:'MCD', name:"McDonald's", currentPrice: 290 },
-      { id: 'a5', type:'etf', symbol:'IBC4.DE', name:'iShares MSCI South Africa', currentPrice: 16 },
-      { id: 'a6', type:'etf', symbol:'QDV5.DE', name:'iShares MSCI India', currentPrice: 102 },
-      { id: 'a7', type:'etf', symbol:'2B78.DE', name:'iShares Digital Security', currentPrice: 10 }
+      { id: 'a4', type:'stock', symbol:'MCD', name:"McDonald's", currentPrice: 290 }
     ],
     assetTxs: [
       { id: 't1', assetId: 'a1', type: 'buy', date: '2023-01-15', qty: 0.05, price: 40000, walletId: 'w1' },
-      { id: 't2', assetId: 'a2', type: 'buy', date: '2023-06-10', qty: 6, price: 110, walletId: 'w1' },
-      { id: 't3', assetId: 'a3', type: 'buy', date: '2023-08-20', qty: 1, price: 150, walletId: 'w1' },
-      { id: 't4', assetId: 'a4', type: 'buy', date: '2023-05-05', qty: 2, price: 250, walletId: 'w1' },
-      { id: 't5', assetId: 'a5', type: 'buy', date: '2023-09-12', qty: 1, price: 15, walletId: 'w1' },
-      { id: 't6', assetId: 'a6', type: 'buy', date: '2023-10-01', qty: 0.5, price: 90, walletId: 'w1' },
-      { id: 't7', assetId: 'a7', type: 'buy', date: '2023-10-01', qty: 1, price: 8, walletId: 'w1' }
+      { id: 't2', assetId: 'a2', type: 'buy', date: '2023-06-10', qty: 6, price: 110, walletId: 'w1' }
     ],
     transactions: [
       { id: 'tx1', type: 'income', date: todayStr(), category: 'other', name: 'Заплата', amount: 2000, walletId: 'w1' },
-      { id: 'tx2', type: 'expense', date: todayStr(), category: 'food', name: 'Lidl', amount: 45, walletId: 'w2' },
-      { id: 'tx3', type: 'transfer', date: todayStr(), fromWalletId: 'w1', toWalletId: 'w2', amount: 100, name: 'За джобни' }
+      { id: 'tx2', type: 'expense', date: todayStr(), category: 'food', name: 'Lidl', amount: 45, walletId: 'w2' }
     ],
     wishlist: [
       { id: 'wish1', name: 'iPhone 15 Pro', priceEur: 1200, history: [{ date: todayStr(), sats: 2000000 }] }
@@ -489,7 +559,6 @@ function saveDailySnapshot(s) {
   const months = s.monthlyExpense > 0 ? (total / s.monthlyExpense) : 0;
   const today = todayStr();
   
-  // 1. History tracking
   const existingIdx = s.history.findIndex(h => h.date === today);
   if (existingIdx > -1) {
     s.history[existingIdx].netWorth = total;
@@ -499,7 +568,6 @@ function saveDailySnapshot(s) {
     s.history.sort((a,b) => new Date(a.date) - new Date(b.date));
   }
 
-  // 2. Wishlist BTC tracking
   s.wishlist.forEach(wish => {
     if (!wish.history) wish.history = [];
     const sats = (wish.priceEur / s.btcPrice) * 100000000;
@@ -515,8 +583,56 @@ function saveDailySnapshot(s) {
   saveState(s);
 }
 
+// ========== LAYOUT LOGIC ==========
+let isEditingLayout = false;
+
+function renderLayout() {
+  const s = loadState();
+  const order = s.layoutOrder || defaultState().layoutOrder;
+  
+  order.forEach((id, index) => {
+    const el = document.getElementById(id);
+    if (el) el.style.order = index;
+  });
+}
+
+document.getElementById('layoutBtn').onclick = () => {
+  isEditingLayout = !isEditingLayout;
+  document.body.classList.toggle('edit-layout');
+  const btn = document.getElementById('layoutBtn');
+  if (isEditingLayout) {
+    btn.textContent = '✔️ Готово';
+    btn.classList.add('edit-active');
+  } else {
+    btn.textContent = '🔀 Подредба';
+    btn.classList.remove('edit-active');
+  }
+};
+
+window.moveSection = (id, direction) => {
+  const s = loadState();
+  const order = s.layoutOrder || defaultState().layoutOrder;
+  const idx = order.indexOf(id);
+  
+  if (idx === -1) return;
+  const newIdx = idx + direction;
+  
+  if (newIdx >= 0 && newIdx < order.length) {
+    // Swap
+    const temp = order[idx];
+    order[idx] = order[newIdx];
+    order[newIdx] = temp;
+    
+    s.layoutOrder = order;
+    saveState(s);
+    renderLayout();
+  }
+};
+
 // ========== RENDER ==========
 function render() {
+  renderLayout();
+
   const s = loadState();
   const p = calcPortfolio(s);
   const totalCash = calcWallets(s);
@@ -526,7 +642,6 @@ function render() {
   document.getElementById('heroCash').textContent = fmtEur(totalCash);
   document.getElementById('heroInvest').textContent = fmtEur(p.totalAssetValue);
 
-  // RUNWAY CALCULATION
   const mExp = s.monthlyExpense || 1500;
   document.getElementById('currentExpenseLbl').textContent = `${fmtEur(mExp)}/мес`;
   
@@ -547,6 +662,7 @@ function render() {
   document.getElementById('heroCashMonthsBar').style.width = Math.min((cashMonths / 6) * 100, 100) + '%';
 
   renderWallets(s, totalCash);
+  renderPockets(s);
   renderExpensesChart(s);
   renderBudgets(s);
   renderAssets(s, p.details, p.totalAssetValue, mExp);
@@ -567,16 +683,66 @@ function renderWallets(s, totalCash) {
 
   el.innerHTML = sorted.map(w => {
     const pct = totalCash > 0 ? (w.balance / totalCash * 100) : 0;
+    const inPockets = s.pockets.filter(p => p.walletId === w.id).reduce((sum, p) => sum + p.balance, 0);
+    const available = w.balance - inPockets;
+
     return `
       <div class="wallet-card" onclick="openWalletModal('${w.id}')">
         <div class="wallet-info">
           <div class="wallet-icon">${w.icon}</div>
           <div>
             <div class="wallet-name">${w.name}</div>
-            <div class="wallet-pct">${pct.toFixed(1)}% от кеша</div>
+            <div class="wallet-pct">Достъпни: ${fmtEur2(available)} <br>В джобове: ${fmtEur2(inPockets)}</div>
           </div>
         </div>
-        <div class="wallet-amount" style="color:${w.balance < 0 ? 'var(--red)' : 'var(--text)'}">${fmtEur2(w.balance)}</div>
+        <div class="wallet-amount" style="color:${w.balance < 0 ? 'var(--red)' : 'var(--text)'}">
+          ${fmtEur2(w.balance)}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderPockets(s) {
+  const el = document.getElementById('pocketsList');
+  if (!s.pockets || s.pockets.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма добавени джобове.</div>';
+    return;
+  }
+
+  el.innerHTML = s.pockets.map(p => {
+    const wallet = s.wallets.find(w => w.id === p.walletId);
+    const pct = p.target > 0 ? (p.balance / p.target * 100) : 0;
+    const rem = p.target - p.balance;
+
+    return `
+      <div class="pocket-card">
+        <div class="pocket-header">
+          <div class="pocket-info">
+            <div class="pocket-icon">${p.icon}</div>
+            <div>
+              <div class="pocket-name">${p.name}</div>
+              <div class="pocket-wallet">в ${wallet ? wallet.icon + ' ' + wallet.name : '?'}</div>
+            </div>
+          </div>
+          <div>
+            <div class="pocket-amount">${fmtEur2(p.balance)}</div>
+            <div class="pocket-target">от ${fmtEur2(p.target)}</div>
+          </div>
+        </div>
+        <div class="pocket-bar-wrap">
+          <div class="pocket-bar-fill" style="width:${Math.min(pct, 100)}%"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
+          <span>${pct.toFixed(1)}% събрани</span>
+          <span>${rem > 0 ? 'Остават: ' + fmtEur2(rem) : 'Целта е постигната! 🎉'}</span>
+        </div>
+        <div class="pocket-actions">
+          <button class="btn-sm" onclick="openPocketActionModal('${p.id}', 'add')">➕ Добави</button>
+          <button class="btn-sm" onclick="openPocketActionModal('${p.id}', 'remove')">➖ Изтегли</button>
+          <button class="btn-sm" style="margin-left:auto; border-color:transparent;" onclick="openPocketModal('${p.id}')">✎</button>
+          <button class="btn-sm" style="border-color:transparent; color:var(--red);" onclick="delPocket('${p.id}')">×</button>
+        </div>
       </div>
     `;
   }).join('');
@@ -720,14 +886,10 @@ function renderAssets(s, details, totalNW, mExp) {
     assets.forEach(a => {
       const d = details[a.id];
       const hasTxs = s.assetTxs.some(tx => tx.assetId === a.id);
-      
-      // Скриваме само ако има направени сделки и в момента е 0 бройки (продаден)
       if (d.qty <= 0 && hasTxs) return; 
       
       const pnlClass = d.pnl >= 0 ? 'color:var(--green)' : 'color:var(--red)';
       const pctOfPortfolio = totalNW > 0 ? (d.currentValue / totalNW) * 100 : 0;
-      
-      // ИЗЧИСЛЕНИЕ НА МЕСЕЦИ ЖИВОТ ЗА ВСЕКИ АКТИВ
       const assetMonths = mExp > 0 ? (d.currentValue / mExp) : 0;
       
       let valueHtml = '';
@@ -828,10 +990,15 @@ function renderTransactions(s) {
     else { icon = '🔴 ' + cat.icon; color = 'var(--text)'; sign = '-'; }
 
     let walletStr = '';
-    if (tx.walletId) {
+    if (tx.pocketId) {
+      const p = s.pockets.find(x => x.id === tx.pocketId);
+      const w = s.wallets.find(x => x.id === tx.walletId);
+      if (p) walletStr = `от 💼 ${p.name} (${w ? w.name : ''})`;
+    } else if (tx.walletId) {
       const w = s.wallets.find(x => x.id === tx.walletId);
       if (w) walletStr = `от ${w.icon} ${w.name}`;
     }
+    
     if (isTrf) {
       const fw = s.wallets.find(x => x.id === tx.fromWalletId);
       const tw = s.wallets.find(x => x.id === tx.toWalletId);
@@ -877,9 +1044,9 @@ function renderWishlist(s) {
       const diff = sats - prevSats;
       const pct = (diff / prevSats) * 100;
       if (diff < 0) {
-        changeHtml = `<div class="wish-change" style="color:var(--green)">▼ ${fmtNum(Math.abs(diff))} sats (${Math.abs(pct).toFixed(1)}%) поевтинява</div>`;
+        changeHtml = `<div class="wish-change" style="color:var(--green)">▼ ${new Intl.NumberFormat('de-DE').format(Math.abs(Math.round(diff)))} sats (${Math.abs(pct).toFixed(1)}%) поевтинява</div>`;
       } else if (diff > 0) {
-        changeHtml = `<div class="wish-change" style="color:var(--red)">▲ ${fmtNum(diff)} sats (${pct.toFixed(1)}%) поскъпва</div>`;
+        changeHtml = `<div class="wish-change" style="color:var(--red)">▲ ${new Intl.NumberFormat('de-DE').format(Math.round(diff))} sats (${pct.toFixed(1)}%) поскъпва</div>`;
       } else {
         changeHtml = `<div class="wish-change" style="color:var(--muted)">— без промяна</div>`;
       }
@@ -950,9 +1117,8 @@ function renderChart(s) {
     }
   });
 
-  // Render Documented History List
   const histEl = document.getElementById('runwayHistoryList');
-  const revHistory = [...s.history].reverse(); // Newest first
+  const revHistory = [...s.history].reverse(); 
   histEl.innerHTML = revHistory.map((h, i) => {
     let diffHtml = '';
     if (i < revHistory.length - 1) {
@@ -1049,28 +1215,106 @@ function openModal(title, html) {
   modal.classList.add('show');
 }
 
-window.openExpenseModal = () => {
+// --- POCKETS ---
+window.openPocketModal = (editId = null) => {
   const s = loadState();
-  openModal('Месечен разход за живот', `
+  const p = editId ? s.pockets.find(x => x.id === editId) : null;
+  
+  if (s.wallets.length === 0) return toast('Първо си добави сметка!', 'error');
+
+  openModal(p ? 'Редакция на джоб' : 'Нов джоб', `
     <div class="field">
-      <label>Колко пари ти трябват за 1 месец? (€)</label>
-      <input type="number" step="0.01" id="mExpAmount" value="${s.monthlyExpense || 1500}" placeholder="0.00">
-      <div style="font-size:11px; color:var(--muted); margin-top:6px;">
-        На база на тази сума приложението смята колко месеца можеш да живееш с наличните си пари и активи.
+      <label>Име на джоба</label>
+      <input type="text" id="pName" value="${p ? p.name : ''}" placeholder="напр. Почивка, Нова кола, Телефон">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Иконка (Емоджи)</label>
+        <input type="text" id="pIcon" value="${p ? p.icon : '🌴'}" placeholder="🌴">
+      </div>
+      <div class="field">
+        <label>Целева сума (€)</label>
+        <input type="number" step="0.01" id="pTarget" value="${p ? p.target : ''}" placeholder="1000.00">
       </div>
     </div>
+    <div class="field">
+      <label>Към коя сметка е вързан?</label>
+      <select id="pWallet">
+        ${s.wallets.map(w => `<option value="${w.id}" ${p && p.walletId === w.id ? 'selected' : ''}>${w.icon} ${w.name}</option>`).join('')}
+      </select>
+    </div>
     <div class="modal-actions">
-      <button class="btn-primary" onclick="saveExpense()">Запази</button>
+      <button class="btn-primary" onclick="savePocket('${editId || ''}')">Запази</button>
+      ${p ? `<button class="btn-danger" onclick="delPocket('${p.id}')">Изтрий</button>` : ''}
     </div>
   `);
 };
 
-window.saveExpense = () => {
+window.savePocket = (editId) => {
   const s = loadState();
-  const amount = parseFloat(document.getElementById('mExpAmount').value);
+  const name = document.getElementById('pName').value;
+  const icon = document.getElementById('pIcon').value || '💼';
+  const target = parseFloat(document.getElementById('pTarget').value);
+  const walletId = document.getElementById('pWallet').value;
+  
+  if (!name || !target || target <= 0) return toast('Попълни име и цел', 'error');
+  
+  if (editId) {
+    const idx = s.pockets.findIndex(x => x.id === editId);
+    if(idx > -1) s.pockets[idx] = { ...s.pockets[idx], name, icon, target, walletId };
+  } else {
+    s.pockets.push({ id: uid(), name, icon, target, walletId, balance: 0 });
+  }
+  saveState(s); closeModal(); render(); toast('Джоб запазен', 'success');
+};
+
+window.delPocket = (id) => {
+  if(!confirm('Изтрий този джоб? Парите вътре ще се "освободят".')) return;
+  const s = loadState();
+  s.pockets = s.pockets.filter(x => x.id !== id);
+  saveState(s); closeModal(); render(); toast('Изтрито', 'success');
+};
+
+window.openPocketActionModal = (pocketId, action) => {
+  const s = loadState();
+  const p = s.pockets.find(x => x.id === pocketId);
+  const w = s.wallets.find(x => x.id === p.walletId);
+  
+  const isAdd = action === 'add';
+  const title = isAdd ? 'Добави пари в джоба' : 'Изтегли пари от джоба';
+
+  openModal(title, `
+    <div class="field">
+      <label>Сума (€)</label>
+      <input type="number" step="0.01" id="paAmount" placeholder="0.00" ${!isAdd ? `max="${p.balance}"` : ''}>
+      ${!isAdd ? `<div style="font-size:11px; color:var(--muted); margin-top:6px;">Налични в джоба: ${fmtEur2(p.balance)}</div>` : ''}
+      ${isAdd ? `<div style="font-size:11px; color:var(--muted); margin-top:6px;">Свободни в ${w.name}: ${fmtEur2(w.balance - s.pockets.filter(x=>x.walletId===w.id).reduce((sum,x)=>sum+x.balance,0))}</div>` : ''}
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="savePocketAction('${pocketId}', '${action}')">${isAdd ? 'Добави' : 'Изтегли'}</button>
+    </div>
+  `);
+};
+
+window.savePocketAction = (pocketId, action) => {
+  const s = loadState();
+  const p = s.pockets.find(x => x.id === pocketId);
+  const w = s.wallets.find(x => x.id === p.walletId);
+  const amount = parseFloat(document.getElementById('paAmount').value);
+  
   if (!amount || amount <= 0) return toast('Въведи валидна сума', 'error');
-  s.monthlyExpense = amount;
-  saveState(s); closeModal(); render(); toast('Запазено', 'success');
+
+  if (action === 'add') {
+    const inPockets = s.pockets.filter(x => x.walletId === w.id).reduce((sum, x) => sum + x.balance, 0);
+    const available = w.balance - inPockets;
+    if (amount > available) return toast('Няма толкова свободни пари в сметката!', 'error');
+    p.balance += amount;
+  } else {
+    if (amount > p.balance) return toast('Няма толкова пари в джоба!', 'error');
+    p.balance -= amount;
+  }
+
+  saveState(s); closeModal(); render(); toast('Успешно', 'success');
 };
 
 // --- WISHLIST ---
@@ -1130,7 +1374,6 @@ window.openWishDetails = (id) => {
   const w = s.wishlist.find(x => x.id === id);
   if(!w) return;
 
-  // Create a small chart of history
   const labels = w.history.map(h => h.date);
   const data = w.history.map(h => h.sats);
 
@@ -1206,6 +1449,7 @@ window.delWallet = (id) => {
   if(!confirm('Изтрий тази сметка?')) return;
   const s = loadState();
   s.wallets = s.wallets.filter(x => x.id !== id);
+  s.pockets = s.pockets.filter(x => x.walletId !== id);
   saveState(s); closeModal(); render(); toast('Изтрито', 'success');
 };
 
@@ -1267,7 +1511,21 @@ window.openTxModal = (editId = null) => {
   const s = loadState();
   const tx = editId ? s.transactions.find(x => x.id === editId) : null;
   
-  const walletOptions = s.wallets.map(w => `<option value="${w.id}">${w.icon} ${w.name}</option>`).join('');
+  let walletOptions = '<optgroup label="Сметки (Свободни пари)">';
+  s.wallets.forEach(w => {
+    const inPockets = s.pockets.filter(p => p.walletId === w.id).reduce((sum, p) => sum + p.balance, 0);
+    const avail = w.balance - inPockets;
+    walletOptions += `<option value="w_${w.id}" ${tx && tx.walletId === w.id && !tx.pocketId ? 'selected' : ''}>${w.icon} ${w.name} (Достъпни: ${fmtEur2(avail)})</option>`;
+  });
+  walletOptions += '</optgroup>';
+
+  if (s.pockets.length > 0) {
+    walletOptions += '<optgroup label="Джобове (Заключени пари)">';
+    s.pockets.forEach(p => {
+      walletOptions += `<option value="p_${p.id}" ${tx && tx.pocketId === p.id ? 'selected' : ''}>💼 ${p.name} (${fmtEur2(p.balance)})</option>`;
+    });
+    walletOptions += '</optgroup>';
+  }
 
   openModal(tx ? 'Редакция на запис' : 'Нов запис', `
     <div class="field">
@@ -1282,8 +1540,8 @@ window.openTxModal = (editId = null) => {
       <input type="date" id="txDate" value="${tx ? tx.date : todayStr()}">
     </div>
     <div class="field">
-      <label>Сметка (От/Към)</label>
-      <select id="txWallet">${walletOptions}</select>
+      <label>От/Към (Сметка или Джоб)</label>
+      <select id="txWalletPocket">${walletOptions}</select>
     </div>
     <div class="field" id="txCatWrapper" style="display:${tx?.type === 'income' ? 'none' : 'block'}">
       <label>Категория (за разходи)</label>
@@ -1304,7 +1562,10 @@ window.openTxModal = (editId = null) => {
     </div>
   `);
 
-  if (tx) document.getElementById('txWallet').value = tx.walletId;
+  if (tx) {
+    const val = tx.pocketId ? `p_${tx.pocketId}` : `w_${tx.walletId}`;
+    document.getElementById('txWalletPocket').value = val;
+  }
   
   document.getElementById('txType').addEventListener('change', (e) => {
     document.getElementById('txCatWrapper').style.display = e.target.value === 'income' ? 'none' : 'block';
@@ -1315,33 +1576,60 @@ window.saveTx = (editId) => {
   const s = loadState();
   const type = document.getElementById('txType').value;
   const amount = parseFloat(document.getElementById('txAmount').value);
-  const walletId = document.getElementById('txWallet').value;
+  const targetVal = document.getElementById('txWalletPocket').value;
+  
   if (!amount || amount <= 0) return toast('Въведи валидна сума', 'error');
   
+  const [targetType, targetId] = targetVal.split('_');
+  let walletId = null;
+  let pocketId = null;
+
+  if (targetType === 'w') walletId = targetId;
+  else if (targetType === 'p') {
+    pocketId = targetId;
+    const p = s.pockets.find(x => x.id === pocketId);
+    walletId = p.walletId;
+  }
+
   const data = {
-    type, date: document.getElementById('txDate').value, walletId,
+    type, date: document.getElementById('txDate').value, walletId, pocketId,
     category: type === 'expense' ? document.getElementById('txCategory').value : 'other',
     name: document.getElementById('txName').value || (type === 'income' ? 'Приход' : 'Разход'),
     amount
   };
 
-  const wallet = s.wallets.find(w => w.id === walletId);
-
   if (editId) {
     const oldTx = s.transactions.find(x => x.id === editId);
+    
     if (oldTx.type === 'income') {
       const w = s.wallets.find(w => w.id === oldTx.walletId); if(w) w.balance -= oldTx.amount;
     } else if (oldTx.type === 'expense') {
       const w = s.wallets.find(w => w.id === oldTx.walletId); if(w) w.balance += oldTx.amount;
+      if (oldTx.pocketId) {
+        const p = s.pockets.find(p => p.id === oldTx.pocketId); if(p) p.balance += oldTx.amount;
+      }
     }
-    if (type === 'income') { if(wallet) wallet.balance += amount; }
-    else if (type === 'expense') { if(wallet) wallet.balance -= amount; }
+
+    if (type === 'income') {
+      const w = s.wallets.find(w => w.id === walletId); if(w) w.balance += amount;
+    } else if (type === 'expense') {
+      const w = s.wallets.find(w => w.id === walletId); if(w) w.balance -= amount;
+      if (pocketId) {
+        const p = s.pockets.find(p => p.id === pocketId); if(p) p.balance -= amount;
+      }
+    }
 
     const idx = s.transactions.findIndex(x => x.id === editId);
     if(idx > -1) s.transactions[idx] = { ...s.transactions[idx], ...data };
   } else {
-    if (type === 'income') { if(wallet) wallet.balance += amount; }
-    else if (type === 'expense') { if(wallet) wallet.balance -= amount; }
+    if (type === 'income') {
+      const w = s.wallets.find(w => w.id === walletId); if(w) w.balance += amount;
+    } else if (type === 'expense') {
+      const w = s.wallets.find(w => w.id === walletId); if(w) w.balance -= amount;
+      if (pocketId) {
+        const p = s.pockets.find(p => p.id === pocketId); if(p) p.balance -= amount;
+      }
+    }
     s.transactions.push({ id: uid(), ...data });
   }
   
@@ -1352,9 +1640,13 @@ window.delTx = (id) => {
   if(!confirm('Изтрий този запис?')) return;
   const s = loadState();
   const tx = s.transactions.find(x => x.id === id);
+  
   if (tx) {
     if (tx.type === 'income') { const w = s.wallets.find(w => w.id === tx.walletId); if(w) w.balance -= tx.amount; }
-    else if (tx.type === 'expense') { const w = s.wallets.find(w => w.id === tx.walletId); if(w) w.balance += tx.amount; }
+    else if (tx.type === 'expense') { 
+      const w = s.wallets.find(w => w.id === tx.walletId); if(w) w.balance += tx.amount; 
+      if (tx.pocketId) { const p = s.pockets.find(p => p.id === tx.pocketId); if(p) p.balance += tx.amount; }
+    }
     else if (tx.type === 'transfer') {
       const fw = s.wallets.find(w => w.id === tx.fromWalletId); if(fw) fw.balance += tx.amount;
       const tw = s.wallets.find(w => w.id === tx.toWalletId); if(tw) tw.balance -= tx.amount;
@@ -1454,7 +1746,6 @@ window.saveAsset = (editId) => {
     const newId = uid();
     s.assets.push({ id: newId, ...data, currentPrice: 0 });
     saveState(s); closeModal(); render(); toast('Актив добавен', 'success');
-    
     setTimeout(() => openAssetTxModal(newId), 300);
   }
 };
@@ -1598,7 +1889,7 @@ window.delAsset = (assetId) => {
   saveState(s); closeModal(); render(); toast('Актив изтрит', 'success');
 };
 
-// ========== PRICES FETCHING (WITH AUTO SNAPSHOT & CRYPTO DICT) ==========
+// ========== PRICES FETCHING ==========
 document.getElementById('fetchPricesBtn').onclick = async () => {
   const btn = document.getElementById('fetchPricesBtn');
   const originalText = btn.textContent;
@@ -1615,7 +1906,6 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
     'UNI':'uniswap', 'ATOM':'cosmos', 'XLM':'stellar', 'NEAR':'near', 'APT':'aptos'
   };
 
-  // Първо взимаме цената на Биткойн за желанията
   try {
     const rBtc = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur`);
     const dBtc = await rBtc.json();
