@@ -43,39 +43,43 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .section-head h2{font-size:16px;font-weight:700}
 .btn-add{background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
 .btn-add:hover{background:#7c3aed}
-.btn-sm{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:6px;font-size:12px;cursor:pointer}
+.btn-sm{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer}
 .btn-sm:hover{background:var(--border)}
 
 /* BUDGETS */
 .budget-item{margin-bottom:18px}
-.budget-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px}
+.budget-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;font-size:14px}
 .budget-name{font-weight:600;display:flex;align-items:center;gap:6px}
-.budget-amounts{font-size:12px;color:var(--muted)}
+.budget-amounts{font-size:12px;color:var(--muted);text-align:right}
 .budget-bar{height:10px;background:var(--surface2);border-radius:5px;overflow:hidden;position:relative}
 .budget-fill{height:100%;border-radius:5px;transition:width .4s, background-color .4s}
 .bg-green{background:var(--green)}
 .bg-yellow{background:var(--yellow)}
 .bg-red{background:var(--red)}
+.action-btns{display:flex;gap:6px;margin-left:8px}
+.icon-btn{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:14px;padding:2px 4px;border-radius:4px;}
+.icon-btn:hover{color:var(--text);background:var(--border)}
 
 /* ASSETS */
-.asset-group{margin-bottom:20px}
-.asset-group-title{font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;justify-content:space-between}
+.asset-group{margin-bottom:24px}
+.asset-group-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px;}
 .asset-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 .asset-card:active{background:var(--border)}
-.asset-info{flex:1}
+.asset-info{flex:1;padding-right:10px}
 .asset-name{font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}
-.asset-qty{font-size:12px;color:var(--muted);margin-top:4px}
-.asset-value{text-align:right}
+.asset-qty{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.asset-value{text-align:right;white-space:nowrap}
 .asset-total{font-weight:700;font-size:15px}
 .asset-pnl{font-size:12px;font-weight:600;margin-top:4px}
 
 /* TRANSACTIONS */
-.tx-row{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid var(--border)}
+.tx-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
 .tx-row:last-child{border-bottom:none}
-.tx-info{display:flex;flex-direction:column;gap:4px}
-.tx-desc{font-weight:500;font-size:14px}
+.tx-info{display:flex;flex-direction:column;gap:4px;flex:1}
+.tx-desc{font-weight:500;font-size:14px;display:flex;align-items:center;gap:6px}
 .tx-date{font-size:11px;color:var(--muted)}
-.tx-amount{font-weight:700;font-size:15px}
+.tx-right{display:flex;align-items:center;gap:12px}
+.tx-amount{font-weight:700;font-size:15px;min-width:60px;text-align:right}
 
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}
 .modal.show{display:flex}
@@ -126,7 +130,7 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
   <section class="card">
     <div class="section-head">
       <h2>📈 История на богатството</h2>
-      <button class="btn-add" id="snapBtn">📸 Запази моментна снимка</button>
+      <button class="btn-add" id="snapBtn">📸 Snapshot</button>
     </div>
     <div class="chart-wrap"><canvas id="chart"></canvas></div>
   </section>
@@ -135,7 +139,7 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
   <section class="card">
     <div class="section-head">
       <h2>🎯 Бюджети</h2>
-      <button class="btn-add" data-modal="budget">+ Бюджет</button>
+      <button class="btn-add" onclick="openBudgetModal()">+ Бюджет</button>
     </div>
     <div id="budgetsList"></div>
   </section>
@@ -145,8 +149,8 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
     <div class="section-head">
       <h2>📊 Портфолио</h2>
       <div style="display:flex;gap:8px">
-        <button class="btn-sm" id="fetchPricesBtn">🔄 Обнови цени</button>
-        <button class="btn-add" data-modal="asset">+ Актив</button>
+        <button class="btn-sm" id="fetchPricesBtn">🔄 Цени</button>
+        <button class="btn-add" onclick="openAssetModal()">+ Актив</button>
       </div>
     </div>
     <div id="assetsList"></div>
@@ -155,14 +159,14 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
   <!-- TRANSACTIONS -->
   <section class="card">
     <div class="section-head">
-      <h2>📝 Дневник (Разходи и Приходи)</h2>
-      <button class="btn-add" data-modal="tx">+ Транзакция</button>
+      <h2>📝 Дневник</h2>
+      <button class="btn-add" onclick="openTxModal()">+ Запис</button>
     </div>
     <div id="transactionsList"></div>
   </section>
 </div>
 
-<!-- MODALS CONTAINER -->
+<!-- MODALS -->
 <div class="modal" id="modal">
   <div class="modal-content">
     <div class="modal-header">
@@ -191,7 +195,7 @@ const ASSET_TYPES = {
   etf: { label: 'ETF', icon: '📊' },
   gold: { label: 'Злато/Петрол', icon: '🥇' }
 };
-const STORAGE_KEY = 'finance_dashboard_v6';
+const STORAGE_KEY = 'finance_dashboard_v7';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const fmtEur = n => new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', maximumFractionDigits:0 }).format(n);
 const fmtEur2 = n => new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR' }).format(n);
@@ -202,7 +206,7 @@ const todayStr = () => new Date().toISOString().split('T')[0];
 function getPeriodStart(period) {
   const now = new Date();
   if (period === 'weekly') {
-    const day = now.getDay() || 7; // Mon=1, Sun=7
+    const day = now.getDay() || 7;
     const diff = now.getDate() - day + 1;
     return new Date(now.setDate(diff)).toISOString().split('T')[0];
   }
@@ -217,53 +221,53 @@ function getPeriodStart(period) {
 
 // ========== STATE ==========
 function defaultState() {
-  return {
-    version: 6,
+  const s = {
+    version: 7,
     budgets: {
       housing: { amount: 1200, period: 'monthly' },
-      food: { amount: 100, period: 'weekly' }
+      food: { amount: 400, period: 'monthly' }
     },
     assets: [
-      { id: uid(), type:'crypto', symbol:'BTC', name:'Bitcoin', currentPrice: 60000 },
-      { id: uid(), type:'etf', symbol:'VWCE.DE', name:'VWCE ETF', currentPrice: 120 }
+      { id: 'a1', type:'crypto', symbol:'BTC', name:'Bitcoin', currentPrice: 60000 },
+      { id: 'a2', type:'etf', symbol:'VWCE.DE', name:'VWCE ETF', currentPrice: 118 },
+      { id: 'a3', type:'stock', symbol:'MSTR', name:'Strategy', currentPrice: 180 },
+      { id: 'a4', type:'stock', symbol:'MCD', name:"McDonald's", currentPrice: 290 },
+      { id: 'a5', type:'etf', symbol:'QDV5.DE', name:'iShares MSCI India', currentPrice: 102 },
+      { id: 'a6', type:'etf', symbol:'2B78.DE', name:'iShares Digital Security', currentPrice: 10 }
     ],
     assetTxs: [
-      { id: uid(), assetId: '1', type: 'buy', date: '2023-01-15', qty: 0.1, price: 35000, fee: 5 } // Will be fixed by script
+      { id: 't1', assetId: 'a1', type: 'buy', date: '2023-01-15', qty: 0.05, price: 40000, fee: 0 },
+      { id: 't2', assetId: 'a2', type: 'buy', date: '2023-06-10', qty: 6, price: 110, fee: 1 },
+      { id: 't3', assetId: 'a3', type: 'buy', date: '2023-08-20', qty: 1, price: 150, fee: 1 },
+      { id: 't4', assetId: 'a4', type: 'buy', date: '2023-05-05', qty: 2, price: 250, fee: 1 },
+      { id: 't5', assetId: 'a5', type: 'buy', date: '2023-09-12', qty: 0.5, price: 90, fee: 1 },
+      { id: 't6', assetId: 'a6', type: 'buy', date: '2023-10-01', qty: 1, price: 8, fee: 1 }
     ],
     transactions: [
-      { id: uid(), type: 'income', date: todayStr(), category: 'other', name: 'Заплата', amount: 2000 },
-      { id: uid(), type: 'expense', date: todayStr(), category: 'food', name: 'Lidl', amount: 45 }
+      { id: 'tx1', type: 'income', date: todayStr(), category: 'other', name: 'Заплата', amount: 2000 },
+      { id: 'tx2', type: 'expense', date: todayStr(), category: 'food', name: 'Lidl', amount: 45 }
     ],
     history: []
   };
-}
-
-// Initialize default state properly (fix the static assetTxs link)
-function getInitState() {
-  const s = defaultState();
-  s.assetTxs[0].assetId = s.assets[0].id;
-  s.assetTxs.push({ id: uid(), assetId: s.assets[0].id, type: 'buy', date: '2023-06-10', qty: 0.05, price: 45000, fee: 2 });
-  s.assetTxs.push({ id: uid(), assetId: s.assets[1].id, type: 'buy', date: '2023-02-20', qty: 10, price: 100, fee: 1 });
   return s;
 }
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return getInitState();
+    if (!raw) return defaultState();
     return JSON.parse(raw);
-  } catch { return getInitState(); }
+  } catch { return defaultState(); }
 }
 function saveState(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
 
-// ========== LOGIC & CALCULATIONS ==========
+// ========== LOGIC ==========
 function calcPortfolio(s) {
   const res = {};
   s.assets.forEach(a => {
     res[a.id] = { qty: 0, avgPrice: 0, totalCost: 0, currentValue: 0, pnl: 0, pnlPct: 0 };
   });
 
-  // Sort txs by date to calculate avg price correctly
   const sortedTxs = [...s.assetTxs].sort((a,b) => new Date(a.date) - new Date(b.date));
 
   sortedTxs.forEach(tx => {
@@ -279,7 +283,7 @@ function calcPortfolio(s) {
       const costOfSold = r.avgPrice * tx.qty;
       r.qty -= tx.qty;
       r.totalCost -= costOfSold;
-      if (r.qty <= 0) { r.qty = 0; r.totalCost = 0; r.avgPrice = 0; }
+      if (r.qty <= 0.00001) { r.qty = 0; r.totalCost = 0; r.avgPrice = 0; }
     }
   });
 
@@ -315,11 +319,9 @@ function render() {
   const p = calcPortfolio(s);
   const cf = calcCashflow(s);
 
-  // HERO
   document.getElementById('heroNetWorth').textContent = fmtEur(p.totalNetWorth);
   const cfEl = document.getElementById('heroCashflow');
   cfEl.innerHTML = `Паричен поток този месец: <span style="color:${cf.net >= 0 ? 'var(--green)' : 'var(--red)'}">${fmtEur(cf.net)}</span>`;
-  cfEl.style.color = 'var(--muted)';
 
   renderBudgets(s);
   renderAssets(s, p.details);
@@ -339,12 +341,9 @@ function renderBudgets(s) {
     const cat = CATEGORIES[catId] || { label: catId, icon: '📦' };
     const periodStart = getPeriodStart(b.period);
     
-    // Sum expenses for this category in period
     let spent = 0;
     s.transactions.forEach(tx => {
-      if (tx.type === 'expense' && tx.category === catId && tx.date >= periodStart) {
-        spent += tx.amount;
-      }
+      if (tx.type === 'expense' && tx.category === catId && tx.date >= periodStart) spent += tx.amount;
     });
 
     const pct = (spent / b.amount) * 100;
@@ -358,7 +357,13 @@ function renderBudgets(s) {
     html += `
       <div class="budget-item">
         <div class="budget-header">
-          <div class="budget-name">${cat.icon} ${cat.label} <span style="font-size:11px;color:var(--muted);font-weight:normal;">(${periodLbl})</span></div>
+          <div class="budget-name">
+            ${cat.icon} ${cat.label} <span style="font-size:11px;color:var(--muted);font-weight:normal;">(${periodLbl})</span>
+            <div class="action-btns">
+              <button class="icon-btn" onclick="openBudgetModal('${catId}')">✎</button>
+              <button class="icon-btn" onclick="delBudget('${catId}')">×</button>
+            </div>
+          </div>
           <div class="budget-amounts">${fmtEur(spent)} / ${fmtEur(b.amount)}</div>
         </div>
         <div class="budget-bar">
@@ -400,7 +405,7 @@ function renderAssets(s, details) {
       
     assets.forEach(a => {
       const d = details[a.id];
-      if (d.qty <= 0) return; // Skip sold assets
+      if (d.qty <= 0) return; 
       
       const pnlClass = d.pnl >= 0 ? 'color:var(--green)' : 'color:var(--red)';
       
@@ -408,7 +413,10 @@ function renderAssets(s, details) {
         <div class="asset-card" onclick="openAssetDetails('${a.id}')">
           <div class="asset-info">
             <div class="asset-name">${a.name}</div>
-            <div class="asset-qty">${fmtNum(d.qty)} × ${fmtEur2(d.avgPrice)} ср. цена</div>
+            <div class="asset-qty">
+              ${fmtNum(d.qty)} бр. · Текуща: ${fmtEur2(a.currentPrice || 0)}<br>
+              <span style="font-size:11px;">Ср. цена: ${fmtEur2(d.avgPrice)}</span>
+            </div>
           </div>
           <div class="asset-value">
             <div class="asset-total">${fmtEur(d.currentValue)}</div>
@@ -424,7 +432,7 @@ function renderAssets(s, details) {
 
 function renderTransactions(s) {
   const el = document.getElementById('transactionsList');
-  const txs = [...s.transactions].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 10); // Last 10
+  const txs = [...s.transactions].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 15); 
   
   if (txs.length === 0) {
     el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма записи.</div>';
@@ -440,8 +448,14 @@ function renderTransactions(s) {
           <div class="tx-desc">${tx.name} <span style="font-size:11px;color:var(--muted)">${isInc ? '🟢' : '🔴 ' + cat.icon}</span></div>
           <div class="tx-date">${tx.date}</div>
         </div>
-        <div class="tx-amount" style="color:${isInc ? 'var(--green)' : 'var(--text)'}">
-          ${isInc ? '+' : '-'}${fmtEur2(tx.amount)}
+        <div class="tx-right">
+          <div class="tx-amount" style="color:${isInc ? 'var(--green)' : 'var(--text)'}">
+            ${isInc ? '+' : '-'}${fmtEur2(tx.amount)}
+          </div>
+          <div class="action-btns">
+            <button class="icon-btn" onclick="openTxModal('${tx.id}')">✎</button>
+            <button class="icon-btn" onclick="delTx('${tx.id}')">×</button>
+          </div>
         </div>
       </div>
     `;
@@ -453,11 +467,10 @@ function renderChart(s) {
   const canvas = document.getElementById('chart');
   if (!s.history || s.history.length === 0) {
     if(chart) { chart.destroy(); chart = null; }
-    canvas.parentElement.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:14px;">Натисни "📸 Запази моментна снимка", за да започне графиката.</div>';
+    canvas.parentElement.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:14px;">Натисни "📸 Snapshot" за графика.</div>';
     return;
   }
 
-  // Re-create canvas if it was destroyed
   if (!document.getElementById('chart')) {
     canvas.parentElement.innerHTML = '<canvas id="chart"></canvas>';
   }
@@ -476,10 +489,7 @@ function renderChart(s) {
         data: dataNW,
         borderColor: '#8b5cf6',
         backgroundColor: 'rgba(139,92,246,.15)',
-        fill: true,
-        tension: .3,
-        borderWidth: 2,
-        pointRadius: 3
+        fill: true, tension: .3, borderWidth: 2, pointRadius: 3
       }]
     },
     options: {
@@ -509,37 +519,39 @@ function openModal(title, html) {
   modal.classList.add('show');
 }
 
-// 1. Add Transaction Modal
-document.querySelector('[data-modal="tx"]').onclick = () => {
+// --- TRANSACTIONS ---
+window.openTxModal = (editId = null) => {
   const s = loadState();
-  openModal('Нова транзакция', `
+  const tx = editId ? s.transactions.find(x => x.id === editId) : null;
+  
+  openModal(tx ? 'Редакция на запис' : 'Нов запис', `
     <div class="field">
       <label>Тип</label>
       <select id="txType">
-        <option value="expense">🔴 Разход</option>
-        <option value="income">🟢 Приход</option>
+        <option value="expense" ${tx?.type === 'expense' ? 'selected' : ''}>🔴 Разход</option>
+        <option value="income" ${tx?.type === 'income' ? 'selected' : ''}>🟢 Приход</option>
       </select>
     </div>
     <div class="field">
       <label>Дата</label>
-      <input type="date" id="txDate" value="${todayStr()}">
+      <input type="date" id="txDate" value="${tx ? tx.date : todayStr()}">
     </div>
-    <div class="field" id="txCatWrapper">
+    <div class="field" id="txCatWrapper" style="display:${tx?.type === 'income' ? 'none' : 'block'}">
       <label>Категория (за разходи)</label>
       <select id="txCategory">
-        ${Object.entries(CATEGORIES).map(([k,v]) => `<option value="${k}">${v.icon} ${v.label}</option>`).join('')}
+        ${Object.entries(CATEGORIES).map(([k,v]) => `<option value="${k}" ${tx?.category === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}
       </select>
     </div>
     <div class="field">
       <label>Описание</label>
-      <input type="text" id="txName" placeholder="напр. Заплата, Lidl, Бензин">
+      <input type="text" id="txName" value="${tx ? tx.name : ''}" placeholder="напр. Заплата, Lidl, Бензин">
     </div>
     <div class="field">
       <label>Сума (€)</label>
-      <input type="number" step="0.01" id="txAmount" placeholder="0.00">
+      <input type="number" step="0.01" id="txAmount" value="${tx ? tx.amount : ''}" placeholder="0.00">
     </div>
     <div class="modal-actions">
-      <button class="btn-primary" onclick="saveTx()">Запази</button>
+      <button class="btn-primary" onclick="saveTx('${editId || ''}')">Запази</button>
     </div>
   `);
   
@@ -548,101 +560,133 @@ document.querySelector('[data-modal="tx"]').onclick = () => {
   });
 };
 
-window.saveTx = () => {
+window.saveTx = (editId) => {
   const s = loadState();
   const type = document.getElementById('txType').value;
   const amount = parseFloat(document.getElementById('txAmount').value);
   if (!amount || amount <= 0) return toast('Въведи валидна сума', 'error');
   
-  s.transactions.push({
-    id: uid(),
+  const data = {
     type,
     date: document.getElementById('txDate').value,
     category: type === 'expense' ? document.getElementById('txCategory').value : 'other',
     name: document.getElementById('txName').value || (type === 'income' ? 'Приход' : 'Разход'),
     amount
-  });
+  };
+
+  if (editId) {
+    const idx = s.transactions.findIndex(x => x.id === editId);
+    if(idx > -1) s.transactions[idx] = { ...s.transactions[idx], ...data };
+  } else {
+    s.transactions.push({ id: uid(), ...data });
+  }
+  
   saveState(s); closeModal(); render(); toast('Записано', 'success');
 };
 
-// 2. Add Budget Modal
-document.querySelector('[data-modal="budget"]').onclick = () => {
-  openModal('Нов бюджет', `
+window.delTx = (id) => {
+  if(!confirm('Изтрий този запис?')) return;
+  const s = loadState();
+  s.transactions = s.transactions.filter(x => x.id !== id);
+  saveState(s); render(); toast('Изтрито', 'success');
+};
+
+// --- BUDGETS ---
+window.openBudgetModal = (editCatId = null) => {
+  const s = loadState();
+  const b = editCatId ? s.budgets[editCatId] : null;
+  
+  openModal(b ? 'Редакция на бюджет' : 'Нов бюджет', `
     <div class="field">
       <label>Категория</label>
-      <select id="bCat">
-        ${Object.entries(CATEGORIES).map(([k,v]) => `<option value="${k}">${v.icon} ${v.label}</option>`).join('')}
+      <select id="bCat" ${b ? 'disabled' : ''}>
+        ${Object.entries(CATEGORIES).map(([k,v]) => `<option value="${k}" ${b && editCatId === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}
       </select>
     </div>
     <div class="field">
       <label>Период</label>
       <select id="bPeriod">
-        <option value="weekly">Седмичен</option>
-        <option value="monthly">Месечен</option>
-        <option value="yearly">Годишен</option>
+        <option value="weekly" ${b?.period === 'weekly' ? 'selected' : ''}>Седмичен</option>
+        <option value="monthly" ${b?.period === 'monthly' ? 'selected' : ''}>Месечен</option>
+        <option value="yearly" ${b?.period === 'yearly' ? 'selected' : ''}>Годишен</option>
       </select>
     </div>
     <div class="field">
       <label>Сума (€)</label>
-      <input type="number" step="0.01" id="bAmount" placeholder="0.00">
+      <input type="number" step="0.01" id="bAmount" value="${b ? b.amount : ''}" placeholder="0.00">
     </div>
     <div class="modal-actions">
-      <button class="btn-primary" onclick="saveBudget()">Запази</button>
+      <button class="btn-primary" onclick="saveBudget('${editCatId || ''}')">Запази</button>
     </div>
   `);
 };
 
-window.saveBudget = () => {
+window.saveBudget = (editCatId) => {
   const s = loadState();
   const cat = document.getElementById('bCat').value;
   const period = document.getElementById('bPeriod').value;
   const amount = parseFloat(document.getElementById('bAmount').value);
   if (!amount || amount <= 0) return toast('Въведи валидна сума', 'error');
   
-  s.budgets[cat] = { amount, period };
-  saveState(s); closeModal(); render(); toast('Бюджет зададен', 'success');
+  s.budgets[editCatId || cat] = { amount, period };
+  saveState(s); closeModal(); render(); toast('Бюджет запазен', 'success');
 };
 
-// 3. Add Asset Modal
-document.querySelector('[data-modal="asset"]').onclick = () => {
-  openModal('Нов актив', `
+window.delBudget = (catId) => {
+  if(!confirm('Изтрий този бюджет?')) return;
+  const s = loadState();
+  delete s.budgets[catId];
+  saveState(s); render(); toast('Изтрито', 'success');
+};
+
+// --- ASSETS ---
+window.openAssetModal = (editId = null) => {
+  const s = loadState();
+  const a = editId ? s.assets.find(x => x.id === editId) : null;
+
+  openModal(a ? 'Редакция на актив' : 'Нов актив', `
     <div class="field">
       <label>Тип</label>
       <select id="aType">
-        ${Object.entries(ASSET_TYPES).map(([k,v]) => `<option value="${k}">${v.icon} ${v.label}</option>`).join('')}
+        ${Object.entries(ASSET_TYPES).map(([k,v]) => `<option value="${k}" ${a?.type === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}
       </select>
     </div>
     <div class="field">
       <label>Име (напр. Bitcoin, SAP)</label>
-      <input type="text" id="aName" placeholder="Име">
+      <input type="text" id="aName" value="${a ? a.name : ''}" placeholder="Име">
     </div>
     <div class="field">
       <label>Символ (за теглене на цени)</label>
-      <input type="text" id="aSymbol" placeholder="BTC, SAP.DE, VWCE.DE">
+      <input type="text" id="aSymbol" value="${a ? a.symbol : ''}" placeholder="BTC, SAP.DE, VWCE.DE">
     </div>
     <div class="modal-actions">
-      <button class="btn-primary" onclick="saveAsset()">Добави</button>
+      <button class="btn-primary" onclick="saveAsset('${editId || ''}')">${a ? 'Запази' : 'Добави'}</button>
     </div>
   `);
 };
 
-window.saveAsset = () => {
+window.saveAsset = (editId) => {
   const s = loadState();
   const name = document.getElementById('aName').value;
   const symbol = document.getElementById('aSymbol').value.toUpperCase();
   if (!name || !symbol) return toast('Попълни име и символ', 'error');
   
-  s.assets.push({
-    id: uid(),
+  const data = {
     type: document.getElementById('aType').value,
     name,
-    symbol,
-    currentPrice: 0
-  });
-  saveState(s); closeModal(); render(); toast('Актив добавен', 'success');
+    symbol
+  };
+
+  if (editId) {
+    const idx = s.assets.findIndex(x => x.id === editId);
+    if(idx > -1) s.assets[idx] = { ...s.assets[idx], ...data };
+  } else {
+    s.assets.push({ id: uid(), ...data, currentPrice: 0 });
+  }
+  
+  saveState(s); closeModal(); render(); toast('Актив запазен', 'success');
 };
 
-// 4. Asset Details & Buy/Sell Modal
 window.openAssetDetails = (assetId) => {
   const s = loadState();
   const a = s.assets.find(x => x.id === assetId);
@@ -650,57 +694,75 @@ window.openAssetDetails = (assetId) => {
   const p = calcPortfolio(s).details[assetId];
 
   const txHtml = txs.map(tx => `
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
       <div>
         <span style="color:${tx.type==='buy'?'var(--green)':'var(--red)'};font-weight:600;">${tx.type==='buy'?'Купил':'Продал'}</span> 
         ${fmtNum(tx.qty)} бр. на ${fmtEur2(tx.price)} (${tx.date})
       </div>
-      <button onclick="delAssetTx('${tx.id}', '${assetId}')" style="background:none;border:none;color:var(--muted);cursor:pointer;">×</button>
+      <div class="action-btns">
+        <button class="icon-btn" onclick="openAssetTxModal('${assetId}', '${tx.id}')">✎</button>
+        <button class="icon-btn" onclick="delAssetTx('${tx.id}', '${assetId}')">×</button>
+      </div>
     </div>
   `).join('') || '<div style="color:var(--muted);font-size:13px;">Няма сделки.</div>';
 
   openModal(a.name, `
     <div style="margin-bottom:20px; text-align:center;">
-      <div style="font-size:12px; color:var(--muted)">Текущо количество</div>
-      <div style="font-size:24px; font-weight:700;">${fmtNum(p.qty)}</div>
-      <div style="font-size:12px; color:var(--muted); margin-top:4px;">Средна цена: ${fmtEur2(p.avgPrice)}</div>
+      <div style="font-size:12px; color:var(--muted)">Текуща цена</div>
+      <div style="font-size:24px; font-weight:700;">${fmtEur2(a.currentPrice || 0)}</div>
+      <div style="font-size:13px; color:var(--muted); margin-top:8px;">
+        Имаш: <b>${fmtNum(p.qty)} бр.</b> · Ср. цена: <b>${fmtEur2(p.avgPrice)}</b>
+      </div>
     </div>
 
-    <h4 style="font-size:14px; margin-bottom:10px;">История на сделките</h4>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h4 style="font-size:14px;">История на сделките</h4>
+      <button class="btn-sm" onclick="openAssetTxModal('${assetId}')">+ Сделка</button>
+    </div>
     <div style="max-height:150px; overflow-y:auto; margin-bottom:20px;">${txHtml}</div>
 
-    <h4 style="font-size:14px; margin-bottom:10px;">Нова сделка</h4>
+    <div class="modal-actions">
+      <button class="btn-primary" style="background:var(--surface2); color:var(--text); border:1px solid var(--border);" onclick="openAssetModal('${assetId}')">✎ Редакция на актив</button>
+      <button class="btn-danger" onclick="delAsset('${assetId}')">Изтрий</button>
+    </div>
+  `);
+};
+
+window.openAssetTxModal = (assetId, editTxId = null) => {
+  const s = loadState();
+  const tx = editTxId ? s.assetTxs.find(x => x.id === editTxId) : null;
+
+  openModal(tx ? 'Редакция на сделка' : 'Нова сделка', `
     <div class="field-row">
       <div class="field">
         <label>Тип</label>
         <select id="txAssetType">
-          <option value="buy">Купи</option>
-          <option value="sell">Продай</option>
+          <option value="buy" ${tx?.type === 'buy' ? 'selected' : ''}>Купи</option>
+          <option value="sell" ${tx?.type === 'sell' ? 'selected' : ''}>Продай</option>
         </select>
       </div>
       <div class="field">
         <label>Дата</label>
-        <input type="date" id="txAssetDate" value="${todayStr()}">
+        <input type="date" id="txAssetDate" value="${tx ? tx.date : todayStr()}">
       </div>
     </div>
     <div class="field-row">
       <div class="field">
         <label>Количество</label>
-        <input type="number" step="0.0001" id="txAssetQty" placeholder="0.00">
+        <input type="number" step="0.0001" id="txAssetQty" value="${tx ? tx.qty : ''}" placeholder="0.00">
       </div>
       <div class="field">
         <label>Цена за 1 бр. (€)</label>
-        <input type="number" step="0.01" id="txAssetPrice" placeholder="0.00">
+        <input type="number" step="0.01" id="txAssetPrice" value="${tx ? tx.price : ''}" placeholder="0.00">
       </div>
     </div>
     <div class="modal-actions">
-      <button class="btn-primary" onclick="saveAssetTx('${assetId}')">Добави сделка</button>
-      <button class="btn-danger" onclick="delAsset('${assetId}')">Изтрий актива</button>
+      <button class="btn-primary" onclick="saveAssetTx('${assetId}', '${editTxId || ''}')">Запази</button>
     </div>
   `);
 };
 
-window.saveAssetTx = (assetId) => {
+window.saveAssetTx = (assetId, editTxId) => {
   const s = loadState();
   const qty = parseFloat(document.getElementById('txAssetQty').value);
   const price = parseFloat(document.getElementById('txAssetPrice').value);
@@ -709,15 +771,26 @@ window.saveAssetTx = (assetId) => {
 
   if (!qty || qty <= 0 || !price || price <= 0) return toast('Въведи валидни числа', 'error');
 
-  s.assetTxs.push({ id: uid(), assetId, type, date, qty, price, fee: 0 });
-  saveState(s); openAssetDetails(assetId); render(); toast('Сделка записана', 'success');
+  const data = { type, date, qty, price, fee: 0 };
+
+  if (editTxId) {
+    const idx = s.assetTxs.findIndex(x => x.id === editTxId);
+    if(idx > -1) s.assetTxs[idx] = { ...s.assetTxs[idx], ...data };
+  } else {
+    s.assetTxs.push({ id: uid(), assetId, ...data });
+  }
+
+  saveState(s); closeModal(); render(); toast('Сделка запазена', 'success');
+  // Open details again
+  setTimeout(() => openAssetDetails(assetId), 100);
 };
 
 window.delAssetTx = (txId, assetId) => {
   if(!confirm('Изтрий тази сделка?')) return;
   const s = loadState();
   s.assetTxs = s.assetTxs.filter(x => x.id !== txId);
-  saveState(s); openAssetDetails(assetId); render(); toast('Изтрито', 'success');
+  saveState(s); render(); toast('Изтрито', 'success');
+  setTimeout(() => openAssetDetails(assetId), 100);
 };
 
 window.delAsset = (assetId) => {
@@ -741,7 +814,7 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
     try {
       let finalPrice = 0;
       if (a.type === 'crypto') {
-        const cgMap = { 'BTC':'bitcoin', 'ETH':'ethereum', 'SOL':'solana', 'ICP':'internet-computer', 'ADA':'cardano', 'XRP':'ripple' };
+        const cgMap = { 'BTC':'bitcoin', 'ETH':'ethereum', 'SOL':'solana', 'ICP':'internet-computer', 'ADA':'cardano', 'XRP':'ripple', 'DOGE':'dogecoin', 'LINK':'chainlink' };
         const id = cgMap[a.symbol.toUpperCase()] || a.symbol.toLowerCase();
         const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=eur`);
         const d = await r.json();
@@ -756,6 +829,7 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
         if (meta?.regularMarketPrice) {
           finalPrice = meta.regularMarketPrice;
           if (meta.currency === 'USD') finalPrice *= 0.92; // Approx USD to EUR
+          if (meta.currency === 'GBp' || meta.currency === 'GBX') finalPrice = (meta.regularMarketPrice / 100) * 1.17; // Approx GBP to EUR
         } else throw new Error();
       }
       a.currentPrice = finalPrice;
