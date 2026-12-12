@@ -26,8 +26,8 @@ header .actions{display:flex;gap:8px;flex-wrap:wrap}
 header button{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:6px}
 header button:hover{background:var(--surface2);border-color:#2f3d4f}
 
-/* HERO */
-.hero{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(99,102,241,.04));border:1px solid var(--border);border-radius:20px;padding:40px 24px;text-align:center;margin-bottom:20px;position:relative;overflow:hidden}
+.hero{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(99,102,241,.04));border:1px solid var(--border);border-radius:20px;padding:40px 24px;text-align:center;margin-bottom:20px;position:relative;overflow:hidden;cursor:pointer}
+.hero:hover{border-color:#2f3d4f}
 .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% -20%,rgba(139,92,246,.15),transparent 60%);pointer-events:none}
 .hero-label{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:12px}
 .hero-value{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;transition:color .3s}
@@ -36,11 +36,14 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .hero-value.neutral{color:var(--muted)}
 .hero-sub{font-size:15px;color:var(--muted);margin-top:12px}
 .hero-sub b{color:var(--text);font-weight:600}
+.hero-edit{font-size:11px;color:var(--muted2);margin-top:8px;font-style:italic}
 
-/* STATS */
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;transition:border-color .2s;cursor:pointer}
-.stat:hover{border-color:#2f3d4f}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;transition:border-color .2s;position:relative}
+.stat.editable{cursor:pointer}
+.stat.editable:hover{border-color:#3d4d63}
+.stat.editable::after{content:'✎';position:absolute;top:10px;right:12px;font-size:13px;color:var(--muted2);opacity:.5}
+.stat.editable:hover::after{color:var(--accent);opacity:1}
 .stat-label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:10px;display:flex;align-items:center;gap:6px}
 .stat-value{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .stat-sub{font-size:12px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:6px}
@@ -48,7 +51,6 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .chg.up{color:var(--green)}
 .chg.down{color:var(--red)}
 
-/* CARD */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;margin-bottom:20px}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
 .section-head h2{font-size:16px;font-weight:700}
@@ -58,7 +60,6 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .btn-fetch:hover{background:#1e2733}
 .btn-fetch.loading{opacity:.6;pointer-events:none}
 
-/* CATEGORIES */
 .cat{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
 .cat:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
 .cat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px}
@@ -71,18 +72,18 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .cat-fill{height:100%;border-radius:4px;transition:width .4s}
 .cat-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
 .cat-items{margin-top:10px;padding-left:4px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
-.cat-item-chip{background:var(--surface2);padding:4px 10px;border-radius:8px;display:flex;align-items:center;gap:6px}
+.cat-item-chip{background:var(--surface2);padding:5px 8px 5px 10px;border-radius:8px;display:flex;align-items:center;gap:6px}
 .cat-item-chip .chip-price{color:var(--text);font-weight:500}
-.cat-item-chip button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
-.cat-item-chip button:hover{color:var(--red)}
+.cat-item-chip button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;line-height:1;padding:2px 4px;border-radius:4px}
+.cat-item-chip button:hover{color:var(--red);background:rgba(239,68,68,.1)}
+.cat-item-chip button.edit:hover{color:var(--accent);background:rgba(139,92,246,.15)}
 
-/* ASSETS */
 .assets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .asset-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;position:relative;transition:all .15s}
 .asset-card:hover{border-color:#2f3d4f}
 .asset-card.up{border-left:3px solid var(--green)}
 .asset-card.down{border-left:3px solid var(--red)}
-.asset-card .type{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.asset-card .type{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;padding-right:60px}
 .asset-card .name{font-size:15px;font-weight:600;margin-bottom:10px}
 .asset-card .value{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .asset-card .sub{font-size:12px;color:var(--muted);margin-top:4px}
@@ -90,20 +91,30 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .asset-card .gain.up{color:var(--green)}
 .asset-card .gain.down{color:var(--red)}
 .asset-card .hint{font-size:10px;color:var(--muted2);font-style:italic;margin-top:2px}
-.asset-actions{position:absolute;top:10px;right:10px;display:flex;gap:4px;opacity:0;transition:opacity .15s}
-.asset-card:hover .asset-actions{opacity:1}
+.asset-actions{position:absolute;top:10px;right:10px;display:flex;gap:4px;opacity:1;transition:opacity .15s}
 .asset-actions button{background:var(--surface);border:1px solid var(--border);color:var(--muted);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
-.asset-actions button:hover{color:var(--text)}
+.asset-actions button:hover{color:var(--text);background:var(--bg)}
+.asset-actions button.edit:hover{color:var(--accent);border-color:var(--accent)}
+.asset-actions button.del:hover{color:var(--red);border-color:var(--red)}
+@media (hover: hover) {
+  .asset-actions{opacity:0}
+  .asset-card:hover .asset-actions{opacity:1}
+}
 
-/* INCOMES */
-.income-row{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface2);border-radius:10px;margin-bottom:8px}
-.income-row .l{display:flex;align-items:center;gap:10px}
+.income-row{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface2);border-radius:10px;margin-bottom:8px;gap:8px}
+.income-row .l{display:flex;align-items:center;gap:10px;flex:1}
 .income-row .name{font-weight:500;font-size:14px}
 .income-row .amount{font-weight:700;font-size:15px;color:var(--green)}
-.income-row button{background:none;border:none;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:6px;font-size:14px}
+.income-row button{background:none;border:none;color:var(--muted);cursor:pointer;padding:6px 8px;border-radius:6px;font-size:13px;font-family:inherit}
 .income-row button:hover{color:var(--red);background:var(--red-bg)}
+.income-row button.edit:hover{color:var(--accent);background:rgba(139,92,246,.15)}
 
-/* MODAL */
+.snapshots-list{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.snapshot-chip{background:var(--surface2);padding:6px 10px;border-radius:8px;font-size:12px;display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.snapshot-chip b{color:var(--text);font-weight:600}
+.snapshot-chip button{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:14px;padding:0 2px;line-height:1}
+.snapshot-chip button:hover{color:var(--red)}
+
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}
 .modal.show{display:flex}
 .modal-content{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;animation:slideUp .2s ease-out}
@@ -122,16 +133,14 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .modal-actions{display:flex;gap:10px;margin-top:22px}
 .btn-primary{background:var(--accent);border:none;color:#fff;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;flex:1}
 .btn-primary:hover{background:#7c3aed}
-.btn-secondary{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
 .btn-danger{background:var(--red-bg);border:1px solid rgba(239,68,68,.3);color:var(--red);padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
+.btn-danger:hover{background:rgba(239,68,68,.2)}
 
-/* TOAST */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;z-index:2000;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.success{border-color:var(--green);color:var(--green)}
 .toast.error{border-color:var(--red);color:var(--red)}
 
-/* CHART */
 .chart-wrap{position:relative;height:280px}
 .empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px}
 
@@ -140,6 +149,7 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
   .stat-value{font-size:22px}
   .field-row{grid-template-columns:1fr}
   header h1{font-size:17px}
+  .asset-card .type{padding-right:0}
 }
 </style>
 </head>
@@ -157,10 +167,11 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
     </div>
   </header>
 
-  <section class="hero">
+  <section class="hero" id="heroCard" title="Клик за редакция на базова дата/заплата">
     <div class="hero-label">Реална покупателна способност</div>
     <div class="hero-value neutral" id="heroValue">0.0%</div>
-    <div class="hero-sub" id="heroSub">С нетната си заплата можеш да си позволиш <b>0.00</b> кошници</div>
+    <div class="hero-sub" id="heroSub">—</div>
+    <div class="hero-edit">клик за редакция на базата</div>
   </section>
 
   <section class="stats-grid" id="statsGrid"></section>
@@ -168,9 +179,11 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
   <section class="card">
     <div class="section-head">
       <h2>📈 История на покупателната способност</h2>
+      <button class="btn-fetch" id="snapBtn2">📸 Нов snapshot</button>
     </div>
     <div class="chart-wrap"><canvas id="chart"></canvas></div>
-    <div id="chartEmpty" class="empty" style="display:none">Натисни <b>📸 Snapshot</b>, за да запазиш текущото състояние и да започнеш графика.</div>
+    <div id="chartEmpty" class="empty" style="display:none">Натисни <b>📸 Snapshot</b>, за да запазиш текущото състояние.</div>
+    <div class="snapshots-list" id="snapshotsList"></div>
   </section>
 
   <section class="card">
@@ -226,8 +239,8 @@ const ASSET_TYPES = {
   crypto: { label: 'Крипто', icon: '₿',  hint: 'CoinGecko ID: bitcoin, ethereum, solana...' },
   stock:  { label: 'Акция',  icon: '📈', hint: 'Yahoo ticker: SAP.DE, AAPL, TSLA...' },
   etf:    { label: 'ETF',    icon: '📊', hint: 'Yahoo ticker: VWCE.DE, CSPX.L, IWDA.AS...' },
-  gold:   { label: 'Злато',  icon: '🥇', hint: 'Цената е в € за унция (oz)' },
-  oil:    { label: 'Петрол', icon: '🛢️', hint: 'Цената е в € за барел (bbl)' }
+  gold:   { label: 'Злато',  icon: '🥇', hint: 'Цена в € за унция (oz)' },
+  oil:    { label: 'Петрол', icon: '🛢️', hint: 'Цена в € за барел (bbl)' }
 };
 const STORAGE_KEY = 'finance_dashboard_v1';
 
@@ -243,7 +256,7 @@ const pctClass = n => n > 0.05 ? 'up' : n < -0.05 ? 'down' : 'neutral';
 function defaultState() {
   const today = new Date().toISOString().split('T')[0];
   return {
-    version: 1,
+    version: 2,
     baseDate: today,
     baseSalary: 2000,
     baseCash: 5000,
@@ -320,7 +333,6 @@ function render() {
   const s = loadState();
   const c = calc();
 
-  // HERO
   const hero = document.getElementById('heroValue');
   hero.textContent = fmtPct(c.ppChange);
   hero.className = 'hero-value ' + pctClass(c.ppChange);
@@ -331,27 +343,30 @@ function render() {
   const stats = [
     { label: '💸 Месечна покупателна способност', value: fmtNum(c.currentPP) + ' кошници',
       sub: `<span class="chg ${pctClass(c.ppChange)}">${fmtPct(c.ppChange)}</span> спрямо базата`,
-      onclick: ()=>openBaseModal() },
+      editable: true, onclick: openCashModal },
     { label: '📊 Нетно богатство', value: fmtEur(c.netWorth),
       sub: `<span class="chg ${pctClass(c.netWorthChange)}">${fmtPct(c.netWorthChange)}</span> · ${fmtNum(c.netWorthInBaskets)} кошници`,
-      onclick: ()=>openCashModal() },
+      editable: true, onclick: openCashModal },
     { label: '💰 Реализируемо (след данък)', value: fmtEur(c.realizable),
       sub: `≈ ${fmtNum(c.currentCost > 0 ? c.realizable / c.currentCost : 0)} кошници, ако продадеш днес`,
-      onclick: null },
+      editable: false },
     { label: '🏦 Кеш', value: fmtEur(c.cash),
       sub: `<span class="chg ${pctClass(c.cashRealChange)}">${fmtPct(c.cashRealChange)}</span> реална стойност`,
-      onclick: ()=>openCashModal() }
+      editable: true, onclick: openCashModal }
   ];
-  document.getElementById('statsGrid').innerHTML = stats.map(x => `
-    <div class="stat" ${x.onclick ? 'onclick="' + x.onclick.toString().replace(/^\(\)\s*=>\s*/, '') + '"' : ''}>
+  const grid = document.getElementById('statsGrid');
+  grid.innerHTML = stats.map((x, i) => `
+    <div class="stat ${x.editable ? 'editable' : ''}" data-i="${i}">
       <div class="stat-label">${x.label}</div>
       <div class="stat-value">${x.value}</div>
       <div class="stat-sub">${x.sub}</div>
     </div>`).join('');
-  // rebind onclick properly
-  document.querySelectorAll('#statsGrid .stat').forEach((el, i) => {
-    el.onclick = stats[i].onclick;
+  grid.querySelectorAll('.stat').forEach((el, i) => {
+    if (stats[i].onclick) el.addEventListener('click', stats[i].onclick);
   });
+
+  // HERO click
+  document.getElementById('heroCard').onclick = openCashModal;
 
   // CATEGORIES
   const cats = {};
@@ -384,7 +399,7 @@ function render() {
           ${v.items.map(it => `
             <span class="cat-item-chip">
               ${it.name}: <span class="chip-price">${fmtEur2(it.currentPrice)}</span>
-              <button onclick="editBasket('${it.id}')" title="Редакция">✎</button>
+              <button class="edit" onclick="editBasket('${it.id}')" title="Редакция">✎</button>
               <button onclick="delBasket('${it.id}')" title="Изтрий">×</button>
             </span>
           `).join('')}
@@ -404,8 +419,8 @@ function render() {
     return `
       <div class="asset-card ${cls}">
         <div class="asset-actions">
-          <button onclick="editAsset('${a.id}')" title="Редакция">✎</button>
-          <button onclick="delAsset('${a.id}')" title="Изтрий">×</button>
+          <button class="edit" onclick="editAsset('${a.id}')" title="Редакция">✎</button>
+          <button class="del" onclick="delAsset('${a.id}')" title="Изтрий">×</button>
         </div>
         <div class="type">${meta.icon} ${meta.label}</div>
         <div class="name">${a.name}</div>
@@ -423,15 +438,22 @@ function render() {
       <div class="l">
         <span class="name">💼 ${i.name}</span>
       </div>
-      <div style="display:flex;align-items:center;gap:12px">
+      <div style="display:flex;align-items:center;gap:4px">
         <span class="amount">${fmtEur(i.amount)}</span>
-        <button onclick="editIncome('${i.id}')">✎</button>
-        <button onclick="delIncome('${i.id}')">×</button>
+        <button class="edit" onclick="editIncome('${i.id}')" title="Редакция">✎</button>
+        <button onclick="delIncome('${i.id}')" title="Изтрий">×</button>
       </div>
     </div>
-  `).join('') || `<div class="empty">Няма приходи.</div>`;
+  `).join('') || `<div class="empty">Няма приходи. Натисни "+ Приход".</div>`;
 
-  // CHART
+  // SNAPSHOTS LIST
+  document.getElementById('snapshotsList').innerHTML = (s.history || []).map((h, i) => `
+    <span class="snapshot-chip">
+      📸 ${h.date} · <b>${h.pp.toFixed(2)}</b> кошници
+      <button onclick="delSnapshot(${i})" title="Изтрий">×</button>
+    </span>
+  `).join('');
+
   renderChart(s);
 }
 
@@ -482,36 +504,36 @@ function renderChart(s) {
   });
 }
 
-// ========== MODALS ==========
+// ========== MODAL (FIXED) ==========
+let currentOnSubmit = null;
 function openModal(title, bodyHTML, onSubmit) {
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalBody').innerHTML = bodyHTML;
   document.getElementById('modal').classList.add('show');
-  const form = document.getElementById('modalBody');
-  const handler = (e) => {
-    if (e.target.matches('.btn-primary')) {
-      e.preventDefault();
-      const data = {};
-      form.querySelectorAll('[data-field]').forEach(el => {
-        data[el.dataset.field] = el.type === 'number' ? +el.value : el.value;
-      });
-      onSubmit(data);
-    }
-  };
-  form.addEventListener('click', handler, { once: true });
-  // Auto-focus first field
-  setTimeout(() => form.querySelector('input,select')?.focus(), 100);
+  currentOnSubmit = onSubmit;
+  setTimeout(() => document.querySelector('#modalBody input, #modalBody select')?.focus(), 100);
 }
 function closeModal() {
   document.getElementById('modal').classList.remove('show');
   document.getElementById('modalBody').innerHTML = '';
+  currentOnSubmit = null;
 }
 document.getElementById('modalClose').onclick = closeModal;
-document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target.id === 'modal') return closeModal();
+  if (e.target.matches('.btn-primary') && currentOnSubmit) {
+    e.preventDefault();
+    const form = document.getElementById('modalBody');
+    const data = {};
+    form.querySelectorAll('[data-field]').forEach(el => {
+      data[el.dataset.field] = el.type === 'number' ? +el.value : el.value;
+    });
+    currentOnSubmit(data);
+  }
+});
 
-// Basket
+// ========== BASKET CRUD ==========
 function openBasketModal(item) {
-  const s = loadState();
   const isEdit = !!item;
   const data = item || { name:'', category:'food', basePrice:0, currentPrice:0 };
   openModal(isEdit ? 'Редакция на разход' : 'Нов разход', `
@@ -536,28 +558,25 @@ function openBasketModal(item) {
       </div>
     </div>
     <div class="modal-actions">
-      ${isEdit ? `<button class="btn-danger" onclick="delBasket('${item.id}')">Изтрий</button>` : ''}
+      ${isEdit ? `<button class="btn-danger" onclick="delBasket('${item.id}',true)">Изтрий</button>` : ''}
       <button class="btn-primary">${isEdit ? 'Запази' : 'Добави'}</button>
     </div>
   `, (d) => {
     if (!d.name) return toast('Въведи име', 'error');
     const st = loadState();
-    if (isEdit) {
-      Object.assign(st.basket.find(x => x.id === item.id), d);
-    } else {
-      st.basket.push({ id: uid(), ...d });
-    }
+    if (isEdit) Object.assign(st.basket.find(x => x.id === item.id), d);
+    else st.basket.push({ id: uid(), ...d });
     saveState(st); closeModal(); render(); toast('Запазено', 'success');
   });
 }
 function editBasket(id) { const it = loadState().basket.find(x => x.id === id); if (it) openBasketModal(it); }
-function delBasket(id) {
-  if (!confirm('Изтрий този разход?')) return;
+function delBasket(id, fromModal) {
+  if (!fromModal && !confirm('Изтрий този разход?')) return;
   const s = loadState(); s.basket = s.basket.filter(x => x.id !== id);
   saveState(s); closeModal(); render(); toast('Изтрито', 'success');
 }
 
-// Income
+// ========== INCOME CRUD ==========
 function openIncomeModal(income) {
   const isEdit = !!income;
   const data = income || { name:'', amount:0 };
@@ -571,7 +590,7 @@ function openIncomeModal(income) {
       <input type="number" step="0.01" data-field="amount" value="${data.amount}">
     </div>
     <div class="modal-actions">
-      ${isEdit ? `<button class="btn-danger" onclick="delIncome('${income.id}')">Изтрий</button>` : ''}
+      ${isEdit ? `<button class="btn-danger" onclick="delIncome('${income.id}',true)">Изтрий</button>` : ''}
       <button class="btn-primary">${isEdit ? 'Запази' : 'Добави'}</button>
     </div>
   `, (d) => {
@@ -583,13 +602,13 @@ function openIncomeModal(income) {
   });
 }
 function editIncome(id) { const it = loadState().incomes.find(x => x.id === id); if (it) openIncomeModal(it); }
-function delIncome(id) {
-  if (!confirm('Изтрий този приход?')) return;
+function delIncome(id, fromModal) {
+  if (!fromModal && !confirm('Изтрий този приход?')) return;
   const s = loadState(); s.incomes = s.incomes.filter(x => x.id !== id);
   saveState(s); closeModal(); render(); toast('Изтрито', 'success');
 }
 
-// Asset
+// ========== ASSET CRUD ==========
 function openAssetModal(asset) {
   const isEdit = !!asset;
   const data = asset || { type:'etf', symbol:'', name:'', quantity:1, buyPrice:0, currentPrice:0, taxRate:0.26375 };
@@ -616,7 +635,7 @@ function openAssetModal(asset) {
       </div>
       <div class="field">
         <label>Данък при продажба (%)</label>
-        <input type="number" step="0.01" data-field="taxRate" value="${(data.taxRate*100).toFixed(2)}" placeholder="26.375">
+        <input type="number" step="0.01" data-field="taxRate" value="${(data.taxRate*100).toFixed(2)}">
       </div>
     </div>
     <div class="field-row">
@@ -630,7 +649,7 @@ function openAssetModal(asset) {
       </div>
     </div>
     <div class="modal-actions">
-      ${isEdit ? `<button class="btn-danger" onclick="delAsset('${asset.id}')">Изтрий</button>` : ''}
+      ${isEdit ? `<button class="btn-danger" onclick="delAsset('${asset.id}',true)">Изтрий</button>` : ''}
       <button class="btn-primary">${isEdit ? 'Запази' : 'Добави'}</button>
     </div>
   `, (d) => {
@@ -641,20 +660,18 @@ function openAssetModal(asset) {
     else st.assets.push({ id: uid(), ...d });
     saveState(st); closeModal(); render(); toast('Запазено', 'success');
   });
-  // Update hint on type change
   document.getElementById('assetTypeSel').addEventListener('change', e => {
-    const h = ASSET_TYPES[e.target.value].hint;
-    document.getElementById('symbolHint').textContent = h;
+    document.getElementById('symbolHint').textContent = ASSET_TYPES[e.target.value].hint;
   });
 }
 function editAsset(id) { const it = loadState().assets.find(x => x.id === id); if (it) openAssetModal(it); }
-function delAsset(id) {
-  if (!confirm('Изтрий този актив?')) return;
+function delAsset(id, fromModal) {
+  if (!fromModal && !confirm('Изтрий този актив?')) return;
   const s = loadState(); s.assets = s.assets.filter(x => x.id !== id);
   saveState(s); closeModal(); render(); toast('Изтрито', 'success');
 }
 
-// Cash modal
+// ========== CASH / BASE MODAL ==========
 function openCashModal() {
   const s = loadState();
   openModal('Кеш и базова дата', `
@@ -675,7 +692,7 @@ function openCashModal() {
     <div class="field">
       <label>Нетна заплата към базовата дата (€)</label>
       <input type="number" step="0.01" data-field="baseSalary" value="${s.baseSalary}">
-      <div class="hint">Използва се за изчисляване на базовата покупателна способност.</div>
+      <div class="hint">Използва се за базовата покупателна способност.</div>
     </div>
     <div class="modal-actions">
       <button class="btn-primary">Запази</button>
@@ -686,16 +703,22 @@ function openCashModal() {
     saveState(st); closeModal(); render(); toast('Запазено', 'success');
   });
 }
-function openBaseModal() { openCashModal(); }
 
-// ========== SNAPSHOT / HISTORY ==========
-document.getElementById('snapBtn').onclick = () => {
+// ========== SNAPSHOTS ==========
+document.getElementById('snapBtn').onclick = addSnapshot;
+document.getElementById('snapBtn2').onclick = addSnapshot;
+function addSnapshot() {
   const s = loadState();
   const c = calc();
   const today = new Date().toISOString().split('T')[0];
   s.history.push({ date: today, pp: +c.currentPP.toFixed(4), ppBase: +c.basePP.toFixed(4) });
   saveState(s); render(); toast('Snapshot запазен', 'success');
-};
+}
+function delSnapshot(i) {
+  const s = loadState();
+  s.history.splice(i, 1);
+  saveState(s); render(); toast('Изтрито', 'success');
+}
 
 // ========== PRICE FETCHING ==========
 let eurRateCache = null;
@@ -713,7 +736,7 @@ async function fetchYahoo(symbol) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1d&range=1d`;
   const proxy = `https://corsproxy.io/?url=${encodeURIComponent(url)}`;
   const r = await fetch(proxy);
-  if (!r.ok) throw new Error('Yahoo error ' + r.status);
+  if (!r.ok) throw new Error('Yahoo ' + r.status);
   const d = await r.json();
   const meta = d?.chart?.result?.[0]?.meta;
   if (!meta?.regularMarketPrice) throw new Error('No price');
@@ -722,7 +745,7 @@ async function fetchYahoo(symbol) {
 async function fetchCryptoPrice(id) {
   const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(id)}&vs_currencies=eur`);
   const d = await r.json();
-  if (!d[id]?.eur) throw new Error('No price for ' + id);
+  if (!d[id]?.eur) throw new Error('No price');
   return d[id].eur;
 }
 document.getElementById('fetchPricesBtn').onclick = async () => {
@@ -744,10 +767,7 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
         a.currentPrice = currency === 'EUR' ? price : await usdToEur(price);
       }
       ok++;
-    } catch (e) {
-      console.warn('fetch failed', a.name, e);
-      fail++;
-    }
+    } catch (e) { console.warn('fetch failed', a.name, e); fail++; }
     await new Promise(r => setTimeout(r, 400));
   }
   saveState(s); render();
@@ -786,7 +806,7 @@ document.getElementById('resetBtn').onclick = () => {
   eurRateCache = null;
   render(); toast('Нулирано', 'success');
 };
-document.getElementById('baseBtn').onclick = () => openCashModal();
+document.getElementById('baseBtn').onclick = openCashModal;
 
 // ========== TOAST ==========
 let toastTimer;
