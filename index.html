@@ -11,6 +11,8 @@
 <link rel="apple-touch-icon" href="https://emojicdn.elk.sh/💸?style=apple">
 <link rel="icon" type="image/png" href="https://emojicdn.elk.sh/💸?style=apple">
 
+<!-- SheetJS за четене на Excel -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -210,7 +212,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
 
   <!-- ================= TAB: HOME ================= -->
   <div id="tab-home" class="tab-content active">
-    <!-- HERO -->
     <section class="hero" id="sec-hero">
       <div class="layout-controls">
         <button onclick="moveSection('sec-hero', -1)">⬆️ Нагоре</button>
@@ -237,7 +238,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
       </div>
     </section>
 
-    <!-- WALLETS -->
     <section class="card" id="sec-wallets">
       <div class="layout-controls">
         <button onclick="moveSection('sec-wallets', -1)">⬆️ Нагоре</button>
@@ -253,7 +253,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
       <div id="walletsList"></div>
     </section>
 
-    <!-- POCKETS -->
     <section class="card" id="sec-pockets">
       <div class="layout-controls">
         <button onclick="moveSection('sec-pockets', -1)">⬆️ Нагоре</button>
@@ -269,7 +268,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
       <div id="pocketsList"></div>
     </section>
 
-    <!-- BUDGETS -->
     <section class="card" id="sec-budgets">
       <div class="layout-controls">
         <button onclick="moveSection('sec-budgets', -1)">⬆️ Нагоре</button>
@@ -282,7 +280,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
       <div id="budgetsList"></div>
     </section>
 
-    <!-- ASSETS -->
     <section class="card" id="sec-assets">
       <div class="layout-controls">
         <button onclick="moveSection('sec-assets', -1)">⬆️ Нагоре</button>
@@ -301,7 +298,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
       <div id="assetsList"></div>
     </section>
 
-    <!-- TRANSACTIONS -->
     <section class="card" id="sec-transactions">
       <div class="layout-controls">
         <button onclick="moveSection('sec-transactions', -1)">⬆️ Нагоре</button>
@@ -321,7 +317,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
       <div id="transactionsList"></div>
     </section>
 
-    <!-- WISHLIST (BITCOIN STANDARD) -->
     <section class="card" id="sec-wishlist">
       <div class="layout-controls">
         <button onclick="moveSection('sec-wishlist', -1)">⬆️ Нагоре</button>
@@ -346,7 +341,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
 
   <!-- ================= TAB: STATS ================= -->
   <div id="tab-stats" class="tab-content">
-    <!-- STATISTICS CHARTS -->
     <section class="card">
       <div class="section-head">
         <h2>📊 Статистика по категории</h2>
@@ -372,7 +366,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
       </div>
     </section>
 
-    <!-- HISTORY CHART -->
     <section class="card">
       <div class="section-head">
         <h2>📈 История на богатството</h2>
@@ -387,7 +380,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
       <div class="history-list" id="runwayHistoryList"></div>
     </section>
 
-    <!-- BTC STANDARD HISTORY -->
     <section class="card">
       <div class="section-head">
         <h2>₿ История на Биткойн Стандарта</h2>
@@ -414,16 +406,22 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
       </div>
 
       <div class="settings-group">
+        <h3>📥 Импорт от Excel</h3>
+        <button class="settings-btn" onclick="document.getElementById('excelImportFile').click()">Избери Excel файл (.xlsx) <span>📊</span></button>
+        <input type="file" id="excelImportFile" accept=".xlsx, .xls" hidden>
+        <div style="font-size:11px; color:var(--muted); margin-top:6px;">Автоматично ще разпознае сметки, категории и ще обърне всичко в евро.</div>
+      </div>
+
+      <div class="settings-group">
         <h3>💾 Данни и Backup</h3>
         <button class="settings-btn" id="exportBtn">⬇️ Експорт на данни (JSON) <span>💾</span></button>
-        <button class="settings-btn" id="importBtn">⬆️ Импорт на данни <span>📂</span></button>
+        <button class="settings-btn" id="importBtn">⬆️ Импорт на данни (JSON) <span>📂</span></button>
         <input type="file" id="importFile" accept=".json" hidden>
       </div>
 
       <div class="settings-group">
         <h3>📸 Запис на моментно състояние</h3>
         <button class="settings-btn" id="snapBtn">Направи Snapshot сега <span>📸</span></button>
-        <div style="font-size:11px; color:var(--muted); margin-top:6px;">Обикновено това се случва автоматично при обновяване на цените.</div>
       </div>
 
       <div class="settings-group" style="border-color:var(--red-bg);">
@@ -433,7 +431,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
     </section>
   </div>
 
-  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button class="active" onclick="switchTab('home')">🏠<span>Табло</span></button>
     <button onclick="switchTab('stats')">📊<span>Статистика</span></button>
@@ -456,7 +453,7 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator { filte
 
 <script>
 // ========== CONSTANTS & HELPERS ==========
-const CATEGORIES = {
+let CATEGORIES = {
   housing: { label: 'Наем / Wohnen', icon: '🏠' },
   bills: { label: 'Сметки', icon: '⚡' },
   food: { label: 'Хранителни', icon: '🛒' },
@@ -465,7 +462,7 @@ const CATEGORIES = {
   fun: { label: 'Забавления', icon: '🍻' },
   other: { label: 'Други', icon: '📦' }
 };
-const INCOME_CATEGORIES = {
+let INCOME_CATEGORIES = {
   salary: { label: 'Заплата', icon: '💼' },
   investments: { label: 'Инвестиции', icon: '📈' },
   bonus: { label: 'Бонус/Подарък', icon: '🎁' },
@@ -478,7 +475,7 @@ const ASSET_TYPES = {
   etf: { label: 'ETF', icon: '📊' },
   gold: { label: 'Злато/Петрол', icon: '🥇' }
 };
-const STORAGE_KEY = 'finance_dashboard_v17';
+const STORAGE_KEY = 'finance_dashboard_v18';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const fmtEur = n => new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', maximumFractionDigits:0 }).format(n);
 const fmtEur2 = n => new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR' }).format(n);
@@ -521,10 +518,12 @@ function filterData(dataArray, dateKey, period, specificMonth) {
 // ========== STATE ==========
 function defaultState() {
   return {
-    version: 17,
+    version: 18,
     layoutOrder: ['sec-hero', 'sec-wallets', 'sec-pockets', 'sec-budgets', 'sec-assets', 'sec-transactions', 'sec-wishlist'],
     monthlyExpense: 1500,
     btcPrice: 60000,
+    customCats: {}, // Ще пази новите категории от Excel
+    customIncCats: {}, // Нови категории за приходи
     budgets: {
       housing: { amount: 1200, period: 'monthly' },
       food: { amount: 100, period: 'weekly' }
@@ -570,10 +569,27 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    return JSON.parse(raw);
+    const s = JSON.parse(raw);
+    // Зареждаме custom категориите в глобалните обекти
+    if(s.customCats) Object.assign(CATEGORIES, s.customCats);
+    if(s.customIncCats) Object.assign(INCOME_CATEGORIES, s.customIncCats);
+    return s;
   } catch { return defaultState(); }
 }
-function saveState(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+function saveState(s) { 
+  // Записваме и всички добавени custom категории
+  s.customCats = {};
+  s.customIncCats = {};
+  
+  for (const [k, v] of Object.entries(CATEGORIES)) {
+    if (!['housing', 'bills', 'food', 'transport', 'insurance', 'fun', 'other'].includes(k)) s.customCats[k] = v;
+  }
+  for (const [k, v] of Object.entries(INCOME_CATEGORIES)) {
+    if (!['salary', 'investments', 'bonus', 'debt', 'other'].includes(k)) s.customIncCats[k] = v;
+  }
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); 
+}
 
 // ========== LOGIC ==========
 function calcPortfolio(s) {
@@ -660,7 +676,6 @@ window.switchTab = (tabId) => {
   document.getElementById('tab-' + tabId).classList.add('active');
   document.querySelector(`.bottom-nav button[onclick="switchTab('${tabId}')"]`).classList.add('active');
 
-  // Показваме бутона за подредба само на Home
   const layoutBtn = document.getElementById('layoutBtn');
   if (tabId === 'home') {
     layoutBtn.style.display = 'flex';
@@ -733,7 +748,6 @@ function render() {
   const mExp = s.monthlyExpense || 1500;
   document.getElementById('currentExpenseLbl').textContent = `${fmtEur(mExp)}/мес`;
   
-  // Update settings input if exists
   const setExpInput = document.getElementById('settingExpenseInput');
   if (setExpInput) setExpInput.value = mExp;
 
@@ -875,7 +889,7 @@ function renderStatistics(s) {
     `).join('');
 
     if (expenseChart) expenseChart.destroy();
-    const colors = ['#ef4444', '#f59e0b', '#8b5cf6', '#3b82f6', '#ec4899', '#14b8a6', '#6b7280'];
+    const colors = ['#ef4444', '#f59e0b', '#8b5cf6', '#3b82f6', '#ec4899', '#14b8a6', '#6b7280', '#f43f5e', '#d946ef', '#84cc16'];
     expenseChart = new Chart(expCanvas.getContext('2d'), {
       type: 'doughnut',
       data: {
@@ -913,7 +927,7 @@ function renderStatistics(s) {
     `).join('');
 
     if (incomeChart) incomeChart.destroy();
-    const colors = ['#10b981', '#34d399', '#059669', '#a7f3d0', '#047857'];
+    const colors = ['#10b981', '#34d399', '#059669', '#a7f3d0', '#047857', '#6ee7b7'];
     incomeChart = new Chart(incCanvas.getContext('2d'), {
       type: 'doughnut',
       data: {
@@ -1190,7 +1204,6 @@ function renderWishlist(s) {
   }).join('');
 }
 
-// Статистика: История на Биткойн Стандарта
 function renderBtcHistory(s) {
   const el = document.getElementById('btcHistoryContainer');
   if (!el) return;
@@ -1401,6 +1414,146 @@ document.getElementById('resetBtn').onclick = () => {
   if (!confirm('Нулирай ВСИЧКО?')) return;
   localStorage.removeItem(STORAGE_KEY);
   render(); toast('Нулирано', 'success');
+};
+
+// ========== EXCEL IMPORT LOGIC ==========
+document.getElementById('excelImportFile').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try {
+      const data = new Uint8Array(evt.target.result);
+      const workbook = XLSX.read(data, {type: 'array'});
+      const s = loadState();
+      
+      let importCount = 0;
+
+      // Helper functions for import
+      const getOrCreateWallet = (name) => {
+        let w = s.wallets.find(x => x.name.toLowerCase() === name.toLowerCase());
+        if (!w) {
+          w = { id: uid(), name: name, icon: '🏦', balance: 0 };
+          s.wallets.push(w);
+        }
+        return w;
+      };
+
+      const getOrCreateCategory = (name, isIncome) => {
+        const cleanName = name.trim();
+        if (!cleanName) return 'other';
+        
+        const dict = isIncome ? INCOME_CATEGORIES : CATEGORIES;
+        const existingKey = Object.keys(dict).find(k => dict[k].label.toLowerCase() === cleanName.toLowerCase());
+        if (existingKey) return existingKey;
+
+        // Create new
+        const newKey = 'custom_' + cleanName.replace(/\s+/g, '_').toLowerCase();
+        const newObj = { label: cleanName, icon: '🏷️' };
+        if (isIncome) INCOME_CATEGORIES[newKey] = newObj;
+        else CATEGORIES[newKey] = newObj;
+        return newKey;
+      };
+
+      // 1. РАЗХОДИ
+      if (workbook.Sheets['Разходи']) {
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets['Разходи'], {header: 1, raw: false});
+        // Започваме от ред 3 (индекс 2)
+        for (let i = 2; i < rows.length; i++) {
+          const row = rows[i];
+          if (!row[0] || !row[3]) continue; // няма дата или сума
+
+          const date = row[0].split(' ')[0];
+          const catName = row[1] || 'Други';
+          const accName = row[2] || 'Неизвестна сметка';
+          const amount = parseFloat(row[3]) || 0;
+          const comment = row[10] || '';
+
+          if (amount <= 0) continue;
+
+          const w = getOrCreateWallet(accName);
+          const catKey = getOrCreateCategory(catName, false);
+
+          s.transactions.push({
+            id: uid(), type: 'expense', date,
+            walletId: w.id, category: catKey, name: comment || catName, amount
+          });
+          w.balance -= amount;
+          importCount++;
+        }
+      }
+
+      // 2. ПРИХОДИ
+      if (workbook.Sheets['Приходи']) {
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets['Приходи'], {header: 1, raw: false});
+        for (let i = 2; i < rows.length; i++) {
+          const row = rows[i];
+          if (!row[0] || !row[3]) continue;
+
+          const date = row[0].split(' ')[0];
+          const catName = row[1] || 'Други';
+          const accName = row[2] || 'Неизвестна сметка';
+          const amount = parseFloat(row[3]) || 0;
+          const comment = row[10] || '';
+
+          if (amount <= 0) continue;
+
+          const w = getOrCreateWallet(accName);
+          const catKey = getOrCreateCategory(catName, true);
+
+          s.transactions.push({
+            id: uid(), type: 'income', date,
+            walletId: w.id, category: catKey, name: comment || catName, amount
+          });
+          w.balance += amount;
+          importCount++;
+        }
+      }
+
+      // 3. ТРАНСФЕРИ
+      if (workbook.Sheets['Трансфери']) {
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets['Трансфери'], {header: 1, raw: false});
+        for (let i = 2; i < rows.length; i++) {
+          const row = rows[i];
+          if (!row[0] || !row[3]) continue;
+
+          const date = row[0].split(' ')[0];
+          const fromName = row[1];
+          const toName = row[2];
+          const amount = parseFloat(row[3]) || 0; // В евро
+          const comment = row[7] || 'Вътрешен трансфер';
+
+          if (amount <= 0) continue;
+
+          const fromW = getOrCreateWallet(fromName);
+          const toW = getOrCreateWallet(toName);
+
+          s.transactions.push({
+            id: uid(), type: 'transfer', date,
+            fromWalletId: fromW.id, toWalletId: toW.id, amount,
+            name: comment
+          });
+          
+          fromW.balance -= amount;
+          toW.balance += amount;
+          importCount++;
+        }
+      }
+
+      saveState(s);
+      render();
+      toast(`Успешно импортирани ${importCount} записа от Excel!`, 'success');
+      
+      // Reset input
+      e.target.value = '';
+
+    } catch (err) {
+      console.error(err);
+      toast('Грешка при четене на файла. Сигурен ли си, че е правилният Excel?', 'error');
+    }
+  };
+  reader.readAsArrayBuffer(file);
 };
 
 // ========== MODALS ==========
@@ -2192,7 +2345,7 @@ function toast(msg, type='success') {
   t.textContent = msg;
   t.className = 'toast show ' + type;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
 }
 
 // INIT
