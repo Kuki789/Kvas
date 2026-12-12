@@ -20,7 +20,7 @@
   --text:#e6edf3; --muted:#7d8590; --muted2:#5c6570;
   --green:#10b981; --green-bg:rgba(16,185,129,.12);
   --red:#ef4444; --red-bg:rgba(239,68,68,.12);
-  --accent:#8b5cf6; --yellow:#f59e0b;
+  --accent:#8b5cf6; --yellow:#f59e0b; --blue:#3b82f6;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 16px 80px;-webkit-tap-highlight-color:transparent}
@@ -39,6 +39,19 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .hero-sub{font-size:13px;color:var(--muted);margin-top:12px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
 .hero-sub div{display:flex;flex-direction:column;gap:4px;align-items:center}
 .hero-sub span{color:var(--text);font-weight:700;font-size:16px}
+
+/* RUNWAY (MONTHS OF LIFE) */
+.runway-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;position:relative;z-index:2;}
+.runway-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:border-color .2s;}
+.runway-card:hover{border-color:#3d4d63}
+.runway-title{font-size:12px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;}
+.runway-val{font-size:24px;font-weight:800;}
+.runway-val span{font-size:14px;font-weight:600;color:var(--muted);}
+.runway-bar{height:6px;background:var(--bg);border-radius:3px;margin-top:10px;overflow:hidden;}
+.runway-fill{height:100%;border-radius:3px;transition:width .4s, background .4s;}
+.bg-green{background:var(--green)}
+.bg-yellow{background:var(--yellow)}
+.bg-red{background:var(--red)}
 
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;margin-bottom:20px}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
@@ -100,9 +113,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
 .budget-amounts{font-size:12px;color:var(--muted);text-align:right}
 .budget-bar{height:10px;background:var(--surface2);border-radius:5px;overflow:hidden;position:relative}
 .budget-fill{height:100%;border-radius:5px;transition:width .4s, background-color .4s}
-.bg-green{background:var(--green)}
-.bg-yellow{background:var(--yellow)}
-.bg-red{background:var(--red)}
 .action-btns{display:flex;gap:6px;margin-left:8px}
 .icon-btn{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:14px;padding:2px 4px;border-radius:4px;}
 .icon-btn:hover{color:var(--text);background:var(--border)}
@@ -128,6 +138,22 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
 .tx-date{font-size:11px;color:var(--muted)}
 .tx-right{display:flex;align-items:center;gap:12px}
 .tx-amount{font-weight:700;font-size:15px;min-width:60px;text-align:right}
+
+/* HISTORY LIST */
+.history-list{max-height:150px; overflow-y:auto; margin-top:15px; border-top:1px solid var(--border); padding-top:10px;}
+.history-row{display:flex; justify-content:space-between; font-size:12px; padding:6px 0; border-bottom:1px dashed var(--surface2);}
+.history-row:last-child{border-bottom:none;}
+
+/* WISHLIST */
+.wish-card{background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;}
+.wish-card:active{background:var(--border)}
+.wish-info{flex:1;}
+.wish-name{font-weight:600; font-size:15px;}
+.wish-price-eur{font-size:12px; color:var(--muted); margin-top:2px;}
+.wish-sats{text-align:right;}
+.wish-sats-val{font-weight:700; font-size:15px; color:#f7931a;}
+.wish-sats-btc{font-size:11px; color:var(--muted); margin-top:2px;}
+.wish-change{font-size:11px; font-weight:600; margin-top:4px;}
 
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}
 .modal.show{display:flex}
@@ -172,6 +198,20 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
       <div>💳 В сметки<span id="heroCash">0 €</span></div>
       <div>📈 Инвестиции<span id="heroInvest">0 €</span></div>
     </div>
+    
+    <!-- MONTHS OF LIFE SECTION -->
+    <div class="runway-grid">
+      <div class="runway-card" onclick="openExpenseModal()">
+        <div class="runway-title">⏳ Общо месеци живот <span style="color:var(--text);font-size:10px;" id="currentExpenseLbl">1500 €/мес</span></div>
+        <div class="runway-val" id="heroMonths" style="color:var(--green)">0.0 <span>мес.</span></div>
+        <div class="runway-bar"><div class="runway-fill bg-green" id="heroMonthsBar" style="width:0%"></div></div>
+      </div>
+      <div class="runway-card">
+        <div class="runway-title">💵 Само с кеш пари</div>
+        <div class="runway-val" id="heroCashMonths" style="color:var(--yellow)">0.0 <span>мес.</span></div>
+        <div class="runway-bar"><div class="runway-fill bg-yellow" id="heroCashMonthsBar" style="width:0%"></div></div>
+      </div>
+    </div>
   </section>
 
   <!-- WALLETS -->
@@ -207,10 +247,18 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
   <!-- HISTORY CHART -->
   <section class="card">
     <div class="section-head">
-      <h2>📈 История на богатството</h2>
+      <h2>📈 История и Статистика</h2>
       <button class="btn-add" id="snapBtn">📸 Ръчен запис</button>
     </div>
+    <div class="filters" id="chartFilters" style="margin-bottom:15px;">
+      <button class="filter-btn active" data-mode="networth">Нетно богатство</button>
+      <button class="filter-btn" data-mode="months">Месеци живот</button>
+    </div>
     <div class="chart-wrap" style="height:200px;"><canvas id="chart"></canvas></div>
+    
+    <!-- DOCUMENTED RUNWAY HISTORY LIST -->
+    <h4 style="font-size:13px; margin-top:20px; color:var(--muted);">📋 Документална история на месеците живот:</h4>
+    <div class="history-list" id="runwayHistoryList"></div>
   </section>
 
   <!-- BUDGETS -->
@@ -252,6 +300,18 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
     </div>
     <div id="transactionsList"></div>
   </section>
+
+  <!-- WISHLIST (BITCOIN STANDARD) -->
+  <section class="card">
+    <div class="section-head">
+      <h2>🎯 Желания (в Биткойн)</h2>
+      <button class="btn-add" onclick="openWishModal()">+ Желание</button>
+    </div>
+    <div style="font-size:11px; color:var(--muted); margin-bottom:12px; line-height:1.4;">
+      Следи дали желаните от теб неща поевтиняват или поскъпват <b>спрямо Биткойн</b>. Колкото по-малко сатоши струват, толкова по-достъпни стават.
+    </div>
+    <div id="wishlistContainer"></div>
+  </section>
 </div>
 
 <!-- MODALS -->
@@ -279,13 +339,12 @@ const CATEGORIES = {
   other: { label: 'Други', icon: '📦' }
 };
 const ASSET_TYPES = {
-  // Тук е магията - сложих SVG иконка на Биткойн
   crypto: { label: 'Крипто', icon: '<img src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/svg/color/btc.svg" alt="BTC">' },
   stock: { label: 'Акции', icon: '📈' },
   etf: { label: 'ETF', icon: '📊' },
   gold: { label: 'Злато/Петрол', icon: '🥇' }
 };
-const STORAGE_KEY = 'finance_dashboard_v10';
+const STORAGE_KEY = 'finance_dashboard_v12';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const fmtEur = n => new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', maximumFractionDigits:0 }).format(n);
 const fmtEur2 = n => new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR' }).format(n);
@@ -297,6 +356,7 @@ let currentExpFilter = 'monthly';
 let currentExpMonth = '';
 let currentTxFilter = 'monthly';
 let currentTxMonth = '';
+let currentChartMode = 'networth'; // 'networth' or 'months'
 
 // ========== DATE HELPERS ==========
 function getPeriodStart(period) {
@@ -326,7 +386,9 @@ function filterData(dataArray, dateKey, period, specificMonth) {
 // ========== STATE ==========
 function defaultState() {
   return {
-    version: 10,
+    version: 12,
+    monthlyExpense: 1500,
+    btcPrice: 60000,
     budgets: {
       housing: { amount: 1200, period: 'monthly' },
       food: { amount: 100, period: 'weekly' }
@@ -358,6 +420,9 @@ function defaultState() {
       { id: 'tx1', type: 'income', date: todayStr(), category: 'other', name: 'Заплата', amount: 2000, walletId: 'w1' },
       { id: 'tx2', type: 'expense', date: todayStr(), category: 'food', name: 'Lidl', amount: 45, walletId: 'w2' },
       { id: 'tx3', type: 'transfer', date: todayStr(), fromWalletId: 'w1', toWalletId: 'w2', amount: 100, name: 'За джобни' }
+    ],
+    wishlist: [
+      { id: 'wish1', name: 'iPhone 15 Pro', priceEur: 1200, history: [{ date: todayStr(), sats: 2000000 }] }
     ],
     history: []
   };
@@ -416,20 +481,37 @@ function calcWallets(s) {
   return totalCash;
 }
 
-// ========== AUTOMATIC SNAPSHOT ==========
+// ========== AUTOMATIC SNAPSHOT & WISHLIST TRACKING ==========
 function saveDailySnapshot(s) {
   const p = calcPortfolio(s);
   const c = calcWallets(s);
   const total = p.totalAssetValue + c;
+  const months = s.monthlyExpense > 0 ? (total / s.monthlyExpense) : 0;
   const today = todayStr();
-  const existingIdx = s.history.findIndex(h => h.date === today);
   
+  // 1. History tracking
+  const existingIdx = s.history.findIndex(h => h.date === today);
   if (existingIdx > -1) {
     s.history[existingIdx].netWorth = total;
+    s.history[existingIdx].months = months;
   } else {
-    s.history.push({ date: today, netWorth: total });
+    s.history.push({ date: today, netWorth: total, months: months });
     s.history.sort((a,b) => new Date(a.date) - new Date(b.date));
   }
+
+  // 2. Wishlist BTC tracking
+  s.wishlist.forEach(wish => {
+    if (!wish.history) wish.history = [];
+    const sats = (wish.priceEur / s.btcPrice) * 100000000;
+    const wIdx = wish.history.findIndex(h => h.date === today);
+    if (wIdx > -1) {
+      wish.history[wIdx].sats = Math.round(sats);
+    } else {
+      wish.history.push({ date: today, sats: Math.round(sats) });
+      wish.history.sort((a,b) => new Date(a.date) - new Date(b.date));
+    }
+  });
+
   saveState(s);
 }
 
@@ -444,12 +526,33 @@ function render() {
   document.getElementById('heroCash').textContent = fmtEur(totalCash);
   document.getElementById('heroInvest').textContent = fmtEur(p.totalAssetValue);
 
+  // RUNWAY CALCULATION
+  const mExp = s.monthlyExpense || 1500;
+  document.getElementById('currentExpenseLbl').textContent = `${fmtEur(mExp)}/мес`;
+  
+  const totalMonths = mExp > 0 ? (netWorth / mExp) : 0;
+  const cashMonths = mExp > 0 ? (totalCash / mExp) : 0;
+
+  const heroMonthsEl = document.getElementById('heroMonths');
+  heroMonthsEl.innerHTML = `${totalMonths.toFixed(1)} <span>мес.</span>`;
+  heroMonthsEl.style.color = totalMonths >= 6 ? 'var(--green)' : totalMonths >= 3 ? 'var(--yellow)' : 'var(--red)';
+  
+  const heroMonthsBar = document.getElementById('heroMonthsBar');
+  heroMonthsBar.style.width = Math.min((totalMonths / 12) * 100, 100) + '%';
+  heroMonthsBar.className = 'runway-fill ' + (totalMonths >= 6 ? 'bg-green' : totalMonths >= 3 ? 'bg-yellow' : 'bg-red');
+
+  const heroCashEl = document.getElementById('heroCashMonths');
+  heroCashEl.innerHTML = `${cashMonths.toFixed(1)} <span>мес.</span>`;
+  heroCashEl.style.color = cashMonths >= 3 ? 'var(--green)' : cashMonths >= 1 ? 'var(--yellow)' : 'var(--red)';
+  document.getElementById('heroCashMonthsBar').style.width = Math.min((cashMonths / 6) * 100, 100) + '%';
+
   renderWallets(s, totalCash);
   renderExpensesChart(s);
   renderBudgets(s);
-  renderAssets(s, p.details, p.totalAssetValue);
+  renderAssets(s, p.details, p.totalAssetValue, mExp);
   renderAllocationChart(s, p.details, p.totalAssetValue);
   renderTransactions(s);
+  renderWishlist(s);
   renderChart(s);
 }
 
@@ -590,7 +693,7 @@ function renderBudgets(s) {
   el.innerHTML = html;
 }
 
-function renderAssets(s, details, totalNW) {
+function renderAssets(s, details, totalNW, mExp) {
   const el = document.getElementById('assetsList');
   if (s.assets.length === 0) {
     el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма добавени активи.</div>';
@@ -608,7 +711,6 @@ function renderAssets(s, details, totalNW) {
     const typeMeta = ASSET_TYPES[type] || { label: type, icon: '💼' };
     const groupTotal = assets.reduce((sum, a) => sum + details[a.id].currentValue, 0);
     
-    // Тук иконката се вкарва като HTML
     html += `<div class="asset-group">
       <div class="asset-group-title">
         <span>${typeMeta.icon} ${typeMeta.label}</span>
@@ -617,10 +719,33 @@ function renderAssets(s, details, totalNW) {
       
     assets.forEach(a => {
       const d = details[a.id];
-      if (d.qty <= 0) return; 
+      const hasTxs = s.assetTxs.some(tx => tx.assetId === a.id);
+      
+      // Скриваме само ако има направени сделки и в момента е 0 бройки (продаден)
+      if (d.qty <= 0 && hasTxs) return; 
       
       const pnlClass = d.pnl >= 0 ? 'color:var(--green)' : 'color:var(--red)';
       const pctOfPortfolio = totalNW > 0 ? (d.currentValue / totalNW) * 100 : 0;
+      
+      // ИЗЧИСЛЕНИЕ НА МЕСЕЦИ ЖИВОТ ЗА ВСЕКИ АКТИВ
+      const assetMonths = mExp > 0 ? (d.currentValue / mExp) : 0;
+      
+      let valueHtml = '';
+      if (d.qty === 0) {
+        valueHtml = `
+          <div class="asset-total" style="color:var(--muted)">0 €</div>
+          <div class="asset-pnl" style="color:var(--muted); font-size:11px;">Няма покупки</div>
+        `;
+      } else {
+        valueHtml = `
+          <div class="asset-total">${fmtEur(d.currentValue)}</div>
+          <div class="asset-pnl" style="${pnlClass}">
+            ${d.pnl >= 0 ? '▲' : '▼'} ${fmtEur(Math.abs(d.pnl))} (${d.pnlPct.toFixed(1)}%)
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">${pctOfPortfolio.toFixed(1)}% от порт.</div>
+          <div style="font-size:11px; color:var(--accent); font-weight:600; margin-top:2px;">⏳ ~${assetMonths.toFixed(1)} мес.</div>
+        `;
+      }
       
       html += `
         <div class="asset-card" onclick="openAssetDetails('${a.id}')">
@@ -632,11 +757,7 @@ function renderAssets(s, details, totalNW) {
             </div>
           </div>
           <div class="asset-value">
-            <div class="asset-total">${fmtEur(d.currentValue)}</div>
-            <div class="asset-pnl" style="${pnlClass}">
-              ${d.pnl >= 0 ? '▲' : '▼'} ${fmtEur(Math.abs(d.pnl))} (${d.pnlPct.toFixed(1)}%)
-            </div>
-            <div style="font-size:11px; color:var(--muted); margin-top:2px;">${pctOfPortfolio.toFixed(1)}% от порт.</div>
+            ${valueHtml}
           </div>
         </div>
       `;
@@ -737,6 +858,49 @@ function renderTransactions(s) {
   }).join('');
 }
 
+function renderWishlist(s) {
+  const el = document.getElementById('wishlistContainer');
+  if (!s.wishlist || s.wishlist.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма добавени желания.</div>';
+    return;
+  }
+
+  const currentBtcPrice = s.btcPrice || 60000;
+
+  el.innerHTML = s.wishlist.map(w => {
+    const sats = (w.priceEur / currentBtcPrice) * 100000000;
+    const btc = sats / 100000000;
+    
+    let changeHtml = '';
+    if (w.history && w.history.length > 1) {
+      const prevSats = w.history[w.history.length - 2].sats;
+      const diff = sats - prevSats;
+      const pct = (diff / prevSats) * 100;
+      if (diff < 0) {
+        changeHtml = `<div class="wish-change" style="color:var(--green)">▼ ${fmtNum(Math.abs(diff))} sats (${Math.abs(pct).toFixed(1)}%) поевтинява</div>`;
+      } else if (diff > 0) {
+        changeHtml = `<div class="wish-change" style="color:var(--red)">▲ ${fmtNum(diff)} sats (${pct.toFixed(1)}%) поскъпва</div>`;
+      } else {
+        changeHtml = `<div class="wish-change" style="color:var(--muted)">— без промяна</div>`;
+      }
+    }
+
+    return `
+      <div class="wish-card" onclick="openWishDetails('${w.id}')">
+        <div class="wish-info">
+          <div class="wish-name">${w.name}</div>
+          <div class="wish-price-eur">${fmtEur2(w.priceEur)}</div>
+          ${changeHtml}
+        </div>
+        <div class="wish-sats">
+          <div class="wish-sats-val">${new Intl.NumberFormat('de-DE').format(Math.round(sats))} sats</div>
+          <div class="wish-sats-btc">${btc.toFixed(6)} BTC</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 let lineChart;
 function renderChart(s) {
   const canvas = document.getElementById('chart');
@@ -752,7 +916,18 @@ function renderChart(s) {
 
   const ctx = document.getElementById('chart').getContext('2d');
   const labels = s.history.map(h => h.date);
-  const dataNW = s.history.map(h => h.netWorth);
+  
+  let dataPoints, lineColor, bgColor, labelTxt;
+  
+  if (currentChartMode === 'networth') {
+    dataPoints = s.history.map(h => h.netWorth);
+    lineColor = '#8b5cf6'; bgColor = 'rgba(139,92,246,.15)';
+    labelTxt = 'Нетно богатство (€)';
+  } else {
+    dataPoints = s.history.map(h => h.months || 0);
+    lineColor = '#10b981'; bgColor = 'rgba(16,185,129,.15)';
+    labelTxt = 'Месеци живот';
+  }
 
   if (lineChart) lineChart.destroy();
   lineChart = new Chart(ctx, {
@@ -760,8 +935,8 @@ function renderChart(s) {
     data: {
       labels,
       datasets: [{
-        label: 'Нетно богатство (€)', data: dataNW,
-        borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,.15)',
+        label: labelTxt, data: dataPoints,
+        borderColor: lineColor, backgroundColor: bgColor,
         fill: true, tension: .3, borderWidth: 2, pointRadius: 3
       }]
     },
@@ -774,6 +949,26 @@ function renderChart(s) {
       }
     }
   });
+
+  // Render Documented History List
+  const histEl = document.getElementById('runwayHistoryList');
+  const revHistory = [...s.history].reverse(); // Newest first
+  histEl.innerHTML = revHistory.map((h, i) => {
+    let diffHtml = '';
+    if (i < revHistory.length - 1) {
+      const prev = revHistory[i+1].months;
+      const diff = h.months - prev;
+      if (diff > 0) diffHtml = `<span style="color:var(--green)">▲ +${diff.toFixed(2)}</span>`;
+      else if (diff < 0) diffHtml = `<span style="color:var(--red)">▼ ${diff.toFixed(2)}</span>`;
+      else diffHtml = `<span style="color:var(--muted)">— 0.00</span>`;
+    }
+    return `
+      <div class="history-row">
+        <div>${h.date}</div>
+        <div style="font-weight:600; color:var(--accent)">${(h.months || 0).toFixed(2)} мес. ${diffHtml}</div>
+      </div>
+    `;
+  }).join('');
 }
 
 // Filter Event Listeners
@@ -829,6 +1024,15 @@ document.getElementById('txMonthPicker').addEventListener('change', (e) => {
   renderTransactions(loadState());
 });
 
+document.getElementById('chartFilters').addEventListener('click', (e) => {
+  if (e.target.classList.contains('filter-btn') && e.target.tagName === 'BUTTON') {
+    document.querySelectorAll('#chartFilters .filter-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    currentChartMode = e.target.dataset.mode;
+    renderChart(loadState());
+  }
+});
+
 // ========== MODALS ==========
 const modal = document.getElementById('modal');
 const modalTitle = document.getElementById('modalTitle');
@@ -844,6 +1048,117 @@ function openModal(title, html) {
   modalBody.innerHTML = html;
   modal.classList.add('show');
 }
+
+window.openExpenseModal = () => {
+  const s = loadState();
+  openModal('Месечен разход за живот', `
+    <div class="field">
+      <label>Колко пари ти трябват за 1 месец? (€)</label>
+      <input type="number" step="0.01" id="mExpAmount" value="${s.monthlyExpense || 1500}" placeholder="0.00">
+      <div style="font-size:11px; color:var(--muted); margin-top:6px;">
+        На база на тази сума приложението смята колко месеца можеш да живееш с наличните си пари и активи.
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveExpense()">Запази</button>
+    </div>
+  `);
+};
+
+window.saveExpense = () => {
+  const s = loadState();
+  const amount = parseFloat(document.getElementById('mExpAmount').value);
+  if (!amount || amount <= 0) return toast('Въведи валидна сума', 'error');
+  s.monthlyExpense = amount;
+  saveState(s); closeModal(); render(); toast('Запазено', 'success');
+};
+
+// --- WISHLIST ---
+window.openWishModal = (editId = null) => {
+  const s = loadState();
+  const w = editId ? s.wishlist.find(x => x.id === editId) : null;
+  
+  openModal(w ? 'Редакция на желание' : 'Ново желание', `
+    <div class="field">
+      <label>Име на желанието</label>
+      <input type="text" id="wishName" value="${w ? w.name : ''}" placeholder="напр. iPhone 15, Почивка, Кола">
+    </div>
+    <div class="field">
+      <label>Цена (€)</label>
+      <input type="number" step="0.01" id="wishPrice" value="${w ? w.priceEur : ''}" placeholder="0.00">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveWish('${editId || ''}')">Запази</button>
+      ${w ? `<button class="btn-danger" onclick="delWish('${w.id}')">Изтрий</button>` : ''}
+    </div>
+  `);
+};
+
+window.saveWish = (editId) => {
+  const s = loadState();
+  const name = document.getElementById('wishName').value;
+  const price = parseFloat(document.getElementById('wishPrice').value);
+  if (!name || !price || price <= 0) return toast('Попълни име и цена', 'error');
+  
+  if (editId) {
+    const idx = s.wishlist.findIndex(x => x.id === editId);
+    if(idx > -1) {
+      s.wishlist[idx].name = name;
+      s.wishlist[idx].priceEur = price;
+    }
+  } else {
+    const sats = (price / (s.btcPrice || 60000)) * 100000000;
+    s.wishlist.push({ 
+      id: uid(), 
+      name, 
+      priceEur: price, 
+      history: [{ date: todayStr(), sats: Math.round(sats) }] 
+    });
+  }
+  saveState(s); closeModal(); render(); toast('Желанието е запазено', 'success');
+};
+
+window.delWish = (id) => {
+  if(!confirm('Изтрий това желание?')) return;
+  const s = loadState();
+  s.wishlist = s.wishlist.filter(x => x.id !== id);
+  saveState(s); closeModal(); render(); toast('Изтрито', 'success');
+};
+
+window.openWishDetails = (id) => {
+  const s = loadState();
+  const w = s.wishlist.find(x => x.id === id);
+  if(!w) return;
+
+  // Create a small chart of history
+  const labels = w.history.map(h => h.date);
+  const data = w.history.map(h => h.sats);
+
+  openModal(w.name, `
+    <div style="text-align:center; margin-bottom:15px;">
+      <div style="font-size:13px; color:var(--muted);">Текуща цена в Биткойн</div>
+      <div style="font-size:24px; font-weight:700; color:#f7931a;">${new Intl.NumberFormat('de-DE').format(data[data.length-1] || 0)} sats</div>
+      <div style="font-size:14px; color:var(--muted);">${((data[data.length-1] || 0) / 100000000).toFixed(6)} BTC</div>
+    </div>
+    
+    <div style="font-size:12px; font-weight:600; margin-bottom:8px; color:var(--muted);">История (в сатоши):</div>
+    <div class="history-list" style="margin-bottom:20px;">
+      ${w.history.slice().reverse().map((h, i) => {
+        let diffHtml = '';
+        if (i < w.history.length - 1) {
+          const diff = h.sats - w.history[w.history.length - 2 - i].sats;
+          if (diff > 0) diffHtml = `<span style="color:var(--red)">▲ +${new Intl.NumberFormat('de-DE').format(diff)}</span>`;
+          else if (diff < 0) diffHtml = `<span style="color:var(--green)">▼ ${new Intl.NumberFormat('de-DE').format(diff)}</span>`;
+        }
+        return `<div class="history-row"><span>${h.date}</span> <span>${new Intl.NumberFormat('de-DE').format(h.sats)} ${diffHtml}</span></div>`;
+      }).join('')}
+    </div>
+    
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="openWishModal('${w.id}')">✎ Редакция</button>
+    </div>
+  `);
+};
 
 // --- WALLETS ---
 window.openWalletModal = (editId = null) => {
@@ -1115,7 +1430,7 @@ window.openAssetModal = (editId = null) => {
     </div>
     <div class="field">
       <label>Символ (за теглене)</label>
-      <input type="text" id="aSymbol" value="${a ? a.symbol : ''}" placeholder="BTC, SAP.DE, VWCE.DE">
+      <input type="text" id="aSymbol" value="${a ? a.symbol : ''}" placeholder="BTC, SAP.DE, ICP">
     </div>
     <div class="modal-actions">
       <button class="btn-primary" onclick="saveAsset('${editId || ''}')">${a ? 'Запази' : 'Добави'}</button>
@@ -1134,11 +1449,14 @@ window.saveAsset = (editId) => {
   if (editId) {
     const idx = s.assets.findIndex(x => x.id === editId);
     if(idx > -1) s.assets[idx] = { ...s.assets[idx], ...data };
+    saveState(s); closeModal(); render(); toast('Актив запазен', 'success');
   } else {
-    s.assets.push({ id: uid(), ...data, currentPrice: 0 });
+    const newId = uid();
+    s.assets.push({ id: newId, ...data, currentPrice: 0 });
+    saveState(s); closeModal(); render(); toast('Актив добавен', 'success');
+    
+    setTimeout(() => openAssetTxModal(newId), 300);
   }
-  
-  saveState(s); closeModal(); render(); toast('Актив запазен', 'success');
 };
 
 window.openAssetDetails = (assetId) => {
@@ -1288,6 +1606,7 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
 
   const s = loadState();
   let ok = 0, fail = 0;
+  let btcPriceFetched = null;
 
   const cgMap = { 
     'BTC':'bitcoin', 'ETH':'ethereum', 'SOL':'solana', 'ICP':'internet-computer', 
@@ -1295,6 +1614,16 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
     'DOT':'polkadot', 'MATIC':'matic-network', 'LTC':'litecoin', 'BCH':'bitcoin-cash',
     'UNI':'uniswap', 'ATOM':'cosmos', 'XLM':'stellar', 'NEAR':'near', 'APT':'aptos'
   };
+
+  // Първо взимаме цената на Биткойн за желанията
+  try {
+    const rBtc = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur`);
+    const dBtc = await rBtc.json();
+    if (dBtc.bitcoin?.eur) {
+      s.btcPrice = dBtc.bitcoin.eur;
+      btcPriceFetched = dBtc.bitcoin.eur;
+    }
+  } catch { console.warn('Failed to fetch BTC price'); }
 
   for (const a of s.assets) {
     try {
@@ -1326,11 +1655,11 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
   }
   
   saveState(s); 
-  if (ok > 0) saveDailySnapshot(s);
+  if (ok > 0 || btcPriceFetched) saveDailySnapshot(s);
   
   render();
   btn.textContent = originalText; btn.disabled = false;
-  toast(`Обновени: ${ok} ${fail > 0 ? '| Грешки: ' + fail : ''}. Snapshot записан.`, fail ? 'error' : 'success');
+  toast(`Обновени: ${ok} ${fail > 0 ? '| Грешки: ' + fail : ''}. Записана история.`, fail ? 'error' : 'success');
 };
 
 // ========== SNAPSHOTS & IMPORT/EXPORT ==========
