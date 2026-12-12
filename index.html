@@ -21,11 +21,9 @@ body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var
 
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px}
 header h1{font-size:20px;font-weight:700;letter-spacing:-.02em}
-header .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header .actions{display:flex;gap:8px;flex-wrap:wrap}
 header button{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:6px}
 header button:hover{background:var(--surface2);border-color:#2f3d4f}
-header input.api-key{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:10px;font-size:12px;font-family:inherit;width:180px;outline:none}
-header input.api-key:focus{border-color:var(--accent)}
 
 .hero{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(99,102,241,.04));border:1px solid var(--border);border-radius:20px;padding:40px 24px;text-align:center;margin-bottom:20px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .15s}
 .hero:hover{border-color:#2f3d4f}
@@ -153,7 +151,6 @@ header input.api-key:focus{border-color:var(--accent)}
   .field-row{grid-template-columns:1fr}
   header h1{font-size:17px}
   .asset-card .type{padding-right:0}
-  header input.api-key{width:140px}
 }
 </style>
 </head>
@@ -162,7 +159,6 @@ header input.api-key:focus{border-color:var(--accent)}
   <header>
     <h1>💸 Моят dashboard</h1>
     <div class="actions">
-      <input type="password" class="api-key" id="apiKeyInput" placeholder="Twelve Data API ключ" title="Вземи безплатен ключ от twelvedata.com">
       <button id="snapBtn">📸 Snapshot</button>
       <button id="exportBtn">⬇️ Експорт</button>
       <button id="importBtn">⬆️ Импорт</button>
@@ -241,14 +237,14 @@ const CATEGORIES = {
   other:     { label: 'Други',            icon: '📦', color: '#6b7280' }
 };
 const ASSET_TYPES = {
-  crypto: { label: 'Крипто', icon: '₿',  hint: 'Twelve Data символ: BTC/USD, ETH/USD...' },
-  stock:  { label: 'Акция',  icon: '📈', hint: 'Twelve Data символ: SAP.DE, AAPL...' },
-  etf:    { label: 'ETF',    icon: '📊', hint: 'Twelve Data символ: VWCE.DE, CSPX.L...' },
-  gold:   { label: 'Злато',  icon: '🥇', hint: 'Автоматично: XAU/USD → конвертира се в €' },
-  oil:    { label: 'Петрол', icon: '🛢️', hint: 'Автоматично: CL/USD → конвертира се в €' }
+  crypto: { label: 'Крипто', icon: '₿',  hint: 'CoinGecko ID: bitcoin, ethereum...' },
+  stock:  { label: 'Акция',  icon: '📈', hint: 'Yahoo тикер: MSTR, MCD, SAP.DE...' },
+  etf:    { label: 'ETF',    icon: '📊', hint: 'Yahoo тикер: VWCE.DE, IBC4.DE...' },
+  gold:   { label: 'Злато',  icon: '🥇', hint: 'Yahoo тикер: GC=F' },
+  oil:    { label: 'Петрол', icon: '🛢️', hint: 'Yahoo тикер: CL=F' }
 };
-const STORAGE_KEY = 'finance_dashboard_v3';
-const API_KEY_STORAGE = 'twelvedata_api_key';
+const STORAGE_KEY = 'finance_dashboard_v4';
+const CORS_PROXY = 'https://proxy.cors.dev/';
 
 // ========== HELPERS ==========
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -265,15 +261,14 @@ const timeAgo = ts => {
   if (m < 60) return `${m}мин`;
   const h = Math.floor(m / 60);
   if (h < 24) return `${h}ч`;
-  const d = Math.floor(h / 24);
-  return `${d}д`;
+  return `${Math.floor(h / 24)}д`;
 };
 
 // ========== STATE ==========
 function defaultState() {
   const today = new Date().toISOString().split('T')[0];
   return {
-    version: 3,
+    version: 4,
     baseDate: today,
     baseSalary: 2000,
     baseCash: 5000,
@@ -290,10 +285,13 @@ function defaultState() {
       { id: uid(), name: 'Нетна заплата', amount: 2000 }
     ],
     assets: [
-      { id: uid(), type:'crypto', symbol:'BTC/USD', name:'BTC', quantity:0.05, buyPrice:40000, currentPrice:52000, taxRate:0 },
-      { id: uid(), type:'etf',    symbol:'VWCE.DE', name:'VWCE ETF', quantity:10, buyPrice:100, currentPrice:118, taxRate:0.26375 },
-      { id: uid(), type:'stock',  symbol:'SAP.DE',  name:'SAP',      quantity:10, buyPrice:120, currentPrice:178, taxRate:0.26375 },
-      { id: uid(), type:'gold',   symbol:'XAU/USD', name:'Злато',    quantity:0.5, buyPrice:2000, currentPrice:2420, taxRate:0 }
+      { id: uid(), type:'crypto', symbol:'bitcoin', name:'BTC', quantity:0.05, buyPrice:40000, currentPrice:45000, taxRate:0 },
+      { id: uid(), type:'etf', symbol:'VWCE.DE', name:'VWCE ETF', quantity:6, buyPrice:110, currentPrice:118, taxRate:0.26375 },
+      { id: uid(), type:'stock', symbol:'MSTR', name:'Strategy', quantity:1, buyPrice:150, currentPrice:180, taxRate:0.26375 },
+      { id: uid(), type:'stock', symbol:'MCD', name:'McDonald\'s', quantity:2, buyPrice:250, currentPrice:290, taxRate:0.26375 },
+      { id: uid(), type:'etf', symbol:'IBC4.DE', name:'iShares MSCI South Africa', quantity:1, buyPrice:15, currentPrice:16, taxRate:0.26375 },
+      { id: uid(), type:'etf', symbol:'NDIA.DE', name:'iShares MSCI India', quantity:0.5, buyPrice:90, currentPrice:102, taxRate:0.26375 },
+      { id: uid(), type:'etf', symbol:'LOCK.DE', name:'iShares Digital Security', quantity:1, buyPrice:8, currentPrice:10, taxRate:0.26375 }
     ],
     history: []
   };
@@ -640,11 +638,11 @@ function openAssetModal(asset) {
     </div>
     <div class="field">
       <label>Име (за теб)</label>
-      <input data-field="name" value="${data.name}" placeholder="напр. BTC, VWCE, SAP">
+      <input data-field="name" value="${data.name}" placeholder="напр. VWCE, MSTR, BTC">
     </div>
     <div class="field">
-      <label>Twelve Data символ</label>
-      <input data-field="symbol" value="${data.symbol}" placeholder="VWCE.DE, SAP.DE, BTC/USD">
+      <label>Символ</label>
+      <input data-field="symbol" value="${data.symbol}" placeholder="VWCE.DE, MSTR, bitcoin">
       <div class="hint" id="symbolHint">${ASSET_TYPES[data.type].hint}</div>
     </div>
     <div class="field-row">
@@ -737,15 +735,7 @@ function delSnapshot(i) {
   saveState(s); render(); toast('Изтрито', 'success');
 }
 
-// ========== PRICE FETCHING (TWELVE DATA) ==========
-function getApiKey() {
-  return localStorage.getItem(API_KEY_STORAGE) || '';
-}
-document.getElementById('apiKeyInput').value = getApiKey();
-document.getElementById('apiKeyInput').addEventListener('input', e => {
-  localStorage.setItem(API_KEY_STORAGE, e.target.value.trim());
-});
-
+// ========== PRICE FETCHING (YAHOO + COINGECKO) ==========
 let eurRateCache = null;
 async function usdToEur(usd) {
   if (eurRateCache === null) {
@@ -758,22 +748,25 @@ async function usdToEur(usd) {
   return usd * eurRateCache;
 }
 
-async function fetchTwelveDataPrice(symbol, apiKey) {
-  const url = `https://api.twelvedata.com/price?symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(apiKey)}`;
-  const r = await fetch(url, { cache: 'no-store' });
-  const data = await r.json();
-  if (data.status === 'error') throw new Error(data.message || 'Twelve Data грешка');
-  if (!data.price) throw new Error('Няма цена');
-  return parseFloat(data.price);
+async function fetchYahooPrice(symbol) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`;
+  const response = await fetch(CORS_PROXY + url, { credentials: 'omit' });
+  if (!response.ok) throw new Error('Yahoo грешка');
+  const body = await response.json();
+  const meta = body?.chart?.result?.[0]?.meta;
+  if (!meta || typeof meta.regularMarketPrice !== 'number') throw new Error('Няма цена');
+  return { price: meta.regularMarketPrice, currency: meta.currency || 'USD' };
+}
+
+async function fetchCryptoPrice(id) {
+  const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(id)}&vs_currencies=eur`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('CoinGecko ' + r.status);
+  const d = await r.json();
+  if (!d[id]?.eur) throw new Error('Няма цена');
+  return d[id].eur;
 }
 
 document.getElementById('fetchPricesBtn').onclick = async () => {
-  const apiKey = getApiKey();
-  if (!apiKey) {
-    toast('Въведи Twelve Data API ключ горе вдясно (безплатен от twelvedata.com)', 'error');
-    document.getElementById('apiKeyInput').focus();
-    return;
-  }
   const btn = document.getElementById('fetchPricesBtn');
   btn.classList.add('loading');
   btn.textContent = '⏳ Тегля...';
@@ -783,25 +776,21 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
 
   for (const a of s.assets) {
     try {
-      let price;
-      let currency = 'USD';
-      if (a.type === 'gold') {
-        price = await fetchTwelveDataPrice('XAU/USD', apiKey);
-      } else if (a.type === 'oil') {
-        price = await fetchTwelveDataPrice('CL/USD', apiKey);
+      let finalPrice;
+      if (a.type === 'crypto') {
+        finalPrice = await fetchCryptoPrice(a.symbol);
       } else {
-        // За всички останали (crypto, stock, etf) ползваме символа директно
-        const raw = await fetchTwelveDataPrice(a.symbol, apiKey);
-        price = raw;
-        // Twelve Data връща цена в валутата на инструмента.
-        // За европейски ETF/акции (напр. .DE) обикновено е EUR.
-        // За US акции е USD. За крипто е USD.
-        // Ако символът завършва на .DE, .L, .AS и т.н. — приемаме EUR.
-        if (/\.(DE|L|AS|PA|MI|MC|SW)$/i.test(a.symbol)) currency = 'EUR';
-        else currency = 'USD';
+        const { price, currency } = await fetchYahooPrice(a.symbol);
+        if (currency === 'EUR') {
+          finalPrice = price;
+        } else if (currency === 'USD') {
+          finalPrice = await usdToEur(price);
+        } else {
+          // Fallback за други валути (GBP, etc.) - тук може да се разшири
+          finalPrice = await usdToEur(price); 
+        }
       }
-      if (currency === 'USD') price = await usdToEur(price);
-      a.currentPrice = +price.toFixed(4);
+      a.currentPrice = +finalPrice.toFixed(4);
       a.lastFetched = Date.now();
       delete a.lastError;
       ok++;
@@ -848,9 +837,7 @@ document.getElementById('importFile').onchange = e => {
 document.getElementById('resetBtn').onclick = () => {
   if (!confirm('Нулирай ВСИЧКО?')) return;
   localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem(API_KEY_STORAGE);
   eurRateCache = null;
-  document.getElementById('apiKeyInput').value = '';
   render(); toast('Нулирано', 'success');
 };
 document.getElementById('baseBtn').onclick = openCashModal;
