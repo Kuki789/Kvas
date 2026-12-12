@@ -245,7 +245,7 @@ const CATEGORIES = {
   other:     { label: 'Други',            icon: '📦', color: '#6b7280' }
 };
 const ASSET_TYPES = {
-  crypto: { label: 'Крипто', icon: '₿',  hint: 'CoinGecko ID: bitcoin, ethereum...' },
+  crypto: { label: 'Крипто', icon: '₿',  hint: 'Тикер (BTC, ICP, SOL, ETH...) или CoinGecko ID' },
   stock:  { label: 'Акция',  icon: '📈', hint: 'Yahoo тикер: MSTR, MCD, SAP.DE...' },
   etf:    { label: 'ETF',    icon: '📊', hint: 'Yahoo тикер: VWCE.DE, QDV5.DE, 2B78.DE...' },
   gold:   { label: 'Злато',  icon: '🥇', hint: 'Yahoo тикер: GC=F' },
@@ -644,11 +644,11 @@ function openAssetModal(asset) {
     </div>
     <div class="field">
       <label>Име (за теб)</label>
-      <input data-field="name" value="${data.name}" placeholder="напр. VWCE, MSTR, BTC">
+      <input data-field="name" value="${data.name}" placeholder="напр. VWCE, ICP, BTC">
     </div>
     <div class="field">
       <label>Символ</label>
-      <input data-field="symbol" value="${data.symbol}" placeholder="VWCE.DE, MSTR, bitcoin">
+      <input data-field="symbol" value="${data.symbol}" placeholder="VWCE.DE, ICP, bitcoin">
       <div class="hint" id="symbolHint">${ASSET_TYPES[data.type].hint}</div>
     </div>
     <div class="field-row">
@@ -796,12 +796,40 @@ async function fetchYahooPrice(symbol) {
   throw new Error('Yahoo грешка');
 }
 
-async function fetchCryptoPrice(id) {
-  const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(id)}&vs_currencies=eur`, { cache: 'no-store' });
+async function fetchCryptoPrice(inputSymbol) {
+  // Автоматичен превод на популярни тикери към CoinGecko ID
+  const coingeckoMap = {
+    'btc': 'bitcoin',
+    'eth': 'ethereum',
+    'icp': 'internet-computer',
+    'sol': 'solana',
+    'ada': 'cardano',
+    'xrp': 'ripple',
+    'doge': 'dogecoin',
+    'dot': 'polkadot',
+    'link': 'chainlink',
+    'matic': 'matic-network',
+    'ltc': 'litecoin',
+    'bch': 'bitcoin-cash',
+    'uni': 'uniswap',
+    'atom': 'cosmos',
+    'xlm': 'stellar',
+    'near': 'near',
+    'apt': 'aptos',
+    'arb': 'arbitrum',
+    'op': 'optimism',
+    'inj': 'injective-protocol',
+    'ton': 'the-open-network'
+  };
+
+  const symbol = inputSymbol.toLowerCase().trim();
+  const finalId = coingeckoMap[symbol] || symbol;
+
+  const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(finalId)}&vs_currencies=eur`, { cache: 'no-store' });
   if (!r.ok) throw new Error('CoinGecko ' + r.status);
   const d = await r.json();
-  if (!d[id]?.eur) throw new Error('Няма цена');
-  return d[id].eur;
+  if (!d[finalId]?.eur) throw new Error('Няма цена');
+  return d[finalId].eur;
 }
 
 document.getElementById('fetchPricesBtn').onclick = async () => {
