@@ -13,8 +13,7 @@
   --text:#e6edf3; --muted:#7d8590; --muted2:#5c6570;
   --green:#10b981; --green-bg:rgba(16,185,129,.12);
   --red:#ef4444; --red-bg:rgba(239,68,68,.12);
-  --accent:#8b5cf6; --accent2:#6366f1;
-  --yellow:#f59e0b; --blue:#3b82f6;
+  --accent:#8b5cf6; --yellow:#f59e0b;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 16px 80px}
@@ -26,7 +25,7 @@ header .actions{display:flex;gap:8px;flex-wrap:wrap}
 header button{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:6px}
 header button:hover{background:var(--surface2);border-color:#2f3d4f}
 
-.hero{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(99,102,241,.04));border:1px solid var(--border);border-radius:20px;padding:40px 24px;text-align:center;margin-bottom:20px;position:relative;overflow:hidden;cursor:pointer}
+.hero{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(99,102,241,.04));border:1px solid var(--border);border-radius:20px;padding:40px 24px;text-align:center;margin-bottom:20px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .15s}
 .hero:hover{border-color:#2f3d4f}
 .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% -20%,rgba(139,92,246,.15),transparent 60%);pointer-events:none}
 .hero-label{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:12px}
@@ -44,10 +43,10 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .stat.editable:hover{border-color:#3d4d63}
 .stat.editable::after{content:'✎';position:absolute;top:10px;right:12px;font-size:13px;color:var(--muted2);opacity:.5}
 .stat.editable:hover::after{color:var(--accent);opacity:1}
-.stat-label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.stat-label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:10px}
 .stat-value{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .stat-sub{font-size:12px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:6px}
-.stat-sub .chg{font-weight:600;display:inline-flex;align-items:center;gap:2px}
+.stat-sub .chg{font-weight:600}
 .chg.up{color:var(--green)}
 .chg.down{color:var(--red)}
 
@@ -68,10 +67,10 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .cat-chg.up{color:var(--red)}
 .cat-chg.down{color:var(--green)}
 .cat-chg.neutral{color:var(--muted)}
-.cat-bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;position:relative}
+.cat-bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
 .cat-fill{height:100%;border-radius:4px;transition:width .4s}
 .cat-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
-.cat-items{margin-top:10px;padding-left:4px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
+.cat-items{margin-top:10px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
 .cat-item-chip{background:var(--surface2);padding:5px 8px 5px 10px;border-radius:8px;display:flex;align-items:center;gap:6px}
 .cat-item-chip .chip-price{color:var(--text);font-weight:500}
 .cat-item-chip button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;line-height:1;padding:2px 4px;border-radius:4px}
@@ -91,6 +90,8 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .asset-card .gain.up{color:var(--green)}
 .asset-card .gain.down{color:var(--red)}
 .asset-card .hint{font-size:10px;color:var(--muted2);font-style:italic;margin-top:2px}
+.asset-card .fetched{font-size:10px;color:var(--muted2);margin-top:6px;display:flex;align-items:center;gap:4px}
+.asset-card .fetched.err{color:var(--red)}
 .asset-actions{position:absolute;top:10px;right:10px;display:flex;gap:4px;opacity:1;transition:opacity .15s}
 .asset-actions button{background:var(--surface);border:1px solid var(--border);color:var(--muted);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
 .asset-actions button:hover{color:var(--text);background:var(--bg)}
@@ -136,7 +137,7 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 .btn-danger{background:var(--red-bg);border:1px solid rgba(239,68,68,.3);color:var(--red);padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
 .btn-danger:hover{background:rgba(239,68,68,.2)}
 
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;z-index:2000;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;z-index:2000;box-shadow:0 10px 40px rgba(0,0,0,.5);max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.success{border-color:var(--green);color:var(--green)}
 .toast.error{border-color:var(--red);color:var(--red)}
@@ -242,7 +243,7 @@ const ASSET_TYPES = {
   gold:   { label: 'Злато',  icon: '🥇', hint: 'Цена в € за унция (oz)' },
   oil:    { label: 'Петрол', icon: '🛢️', hint: 'Цена в € за барел (bbl)' }
 };
-const STORAGE_KEY = 'finance_dashboard_v1';
+const STORAGE_KEY = 'finance_dashboard_v2';
 
 // ========== HELPERS ==========
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -251,6 +252,17 @@ const fmtEur2 = n => new Intl.NumberFormat('de-DE', { style:'currency', currency
 const fmtNum = n => new Intl.NumberFormat('de-DE', { maximumFractionDigits:2 }).format(n);
 const fmtPct = n => (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
 const pctClass = n => n > 0.05 ? 'up' : n < -0.05 ? 'down' : 'neutral';
+const timeAgo = ts => {
+  if (!ts) return 'никога';
+  const diff = Date.now() - ts;
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return 'сега';
+  if (m < 60) return `${m}мин`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}ч`;
+  const d = Math.floor(h / 24);
+  return `${d}д`;
+};
 
 // ========== STATE ==========
 function defaultState() {
@@ -339,7 +351,6 @@ function render() {
   document.getElementById('heroSub').innerHTML =
     `С нетната си заплата можеш да си позволиш <b>${fmtNum(c.currentPP)}</b> кошници/месец (база: <b>${fmtNum(c.basePP)}</b>)`;
 
-  // STATS
   const stats = [
     { label: '💸 Месечна покупателна способност', value: fmtNum(c.currentPP) + ' кошници',
       sub: `<span class="chg ${pctClass(c.ppChange)}">${fmtPct(c.ppChange)}</span> спрямо базата`,
@@ -365,7 +376,6 @@ function render() {
     if (stats[i].onclick) el.addEventListener('click', stats[i].onclick);
   });
 
-  // HERO click
   document.getElementById('heroCard').onclick = openCashModal;
 
   // CATEGORIES
@@ -416,6 +426,11 @@ function render() {
     const gain = value - cost;
     const gainPct = cost > 0 ? (gain / cost) * 100 : 0;
     const cls = gain >= 0 ? 'up' : 'down';
+    const fetchedInfo = a.lastError
+      ? `<div class="fetched err">⚠ ${a.lastError}</div>`
+      : a.lastFetched
+        ? `<div class="fetched">✓ обновено ${timeAgo(a.lastFetched)}</div>`
+        : `<div class="fetched">— ръчна цена</div>`;
     return `
       <div class="asset-card ${cls}">
         <div class="asset-actions">
@@ -428,6 +443,7 @@ function render() {
         <div class="sub">${fmtNum(a.quantity)} × ${fmtEur2(a.currentPrice)}</div>
         <div class="gain ${cls}">${gain >= 0 ? '▲' : '▼'} ${fmtEur(gain)} (${fmtPct(gainPct)})</div>
         <div class="hint">${gain >= 0 ? 'нереализирана печалба' : 'нереализирана загуба'}</div>
+        ${fetchedInfo}
       </div>
     `;
   }).join('') || `<div class="empty" style="grid-column:1/-1">Няма активи. Натисни "+ Актив".</div>`;
@@ -435,9 +451,7 @@ function render() {
   // INCOMES
   document.getElementById('incomesList').innerHTML = s.incomes.map(i => `
     <div class="income-row">
-      <div class="l">
-        <span class="name">💼 ${i.name}</span>
-      </div>
+      <div class="l"><span class="name">💼 ${i.name}</span></div>
       <div style="display:flex;align-items:center;gap:4px">
         <span class="amount">${fmtEur(i.amount)}</span>
         <button class="edit" onclick="editIncome('${i.id}')" title="Редакция">✎</button>
@@ -446,7 +460,7 @@ function render() {
     </div>
   `).join('') || `<div class="empty">Няма приходи. Натисни "+ Приход".</div>`;
 
-  // SNAPSHOTS LIST
+  // SNAPSHOTS
   document.getElementById('snapshotsList').innerHTML = (s.history || []).map((h, i) => `
     <span class="snapshot-chip">
       📸 ${h.date} · <b>${h.pp.toFixed(2)}</b> кошници
@@ -504,7 +518,7 @@ function renderChart(s) {
   });
 }
 
-// ========== MODAL (FIXED) ==========
+// ========== MODAL ==========
 let currentOnSubmit = null;
 function openModal(title, bodyHTML, onSubmit) {
   document.getElementById('modalTitle').textContent = title;
@@ -671,7 +685,7 @@ function delAsset(id, fromModal) {
   saveState(s); closeModal(); render(); toast('Изтрито', 'success');
 }
 
-// ========== CASH / BASE MODAL ==========
+// ========== CASH / BASE ==========
 function openCashModal() {
   const s = loadState();
   openModal('Кеш и базова дата', `
@@ -694,9 +708,7 @@ function openCashModal() {
       <input type="number" step="0.01" data-field="baseSalary" value="${s.baseSalary}">
       <div class="hint">Използва се за базовата покупателна способност.</div>
     </div>
-    <div class="modal-actions">
-      <button class="btn-primary">Запази</button>
-    </div>
+    <div class="modal-actions"><button class="btn-primary">Запази</button></div>
   `, (d) => {
     const st = loadState();
     Object.assign(st, d);
@@ -720,7 +732,7 @@ function delSnapshot(i) {
   saveState(s); render(); toast('Изтрито', 'success');
 }
 
-// ========== PRICE FETCHING ==========
+// ========== PRICE FETCHING (ROBUST) ==========
 let eurRateCache = null;
 async function usdToEur(usd) {
   if (eurRateCache === null) {
@@ -732,48 +744,83 @@ async function usdToEur(usd) {
   }
   return usd * eurRateCache;
 }
+
+// Верига от CORS proxy-та — пробваме всяко, докато едно проработи
+const PROXIES = [
+  url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+  url => `https://corsproxy.io/?url=${encodeURIComponent(url)}`
+];
+
+async function fetchJsonWithProxy(url) {
+  let lastErr = null;
+  for (const makeUrl of PROXIES) {
+    try {
+      const r = await fetch(makeUrl(url), { cache: 'no-store' });
+      if (!r.ok) { lastErr = new Error('HTTP ' + r.status); continue; }
+      const text = await r.text();
+      try { return JSON.parse(text); }
+      catch { lastErr = new Error('Not JSON'); }
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('All proxies failed');
+}
+
 async function fetchYahoo(symbol) {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1d&range=1d`;
-  const proxy = `https://corsproxy.io/?url=${encodeURIComponent(url)}`;
-  const r = await fetch(proxy);
-  if (!r.ok) throw new Error('Yahoo ' + r.status);
-  const d = await r.json();
-  const meta = d?.chart?.result?.[0]?.meta;
-  if (!meta?.regularMarketPrice) throw new Error('No price');
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`;
+  const data = await fetchJsonWithProxy(url);
+  const meta = data?.chart?.result?.[0]?.meta;
+  if (!meta || typeof meta.regularMarketPrice !== 'number') throw new Error('Няма цена');
   return { price: meta.regularMarketPrice, currency: meta.currency || 'USD' };
 }
+
 async function fetchCryptoPrice(id) {
-  const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(id)}&vs_currencies=eur`);
+  const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(id)}&vs_currencies=eur`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('CoinGecko ' + r.status);
   const d = await r.json();
-  if (!d[id]?.eur) throw new Error('No price');
+  if (!d[id]?.eur) throw new Error('Няма цена за ' + id);
   return d[id].eur;
 }
+
 document.getElementById('fetchPricesBtn').onclick = async () => {
   const btn = document.getElementById('fetchPricesBtn');
   btn.classList.add('loading');
   btn.textContent = '⏳ Тегля...';
   const s = loadState();
   let ok = 0, fail = 0;
+  const failedNames = [];
+
   for (const a of s.assets) {
     try {
+      let priceEur;
       if (a.type === 'crypto') {
-        a.currentPrice = await fetchCryptoPrice(a.symbol);
+        priceEur = await fetchCryptoPrice(a.symbol);
       } else if (a.type === 'gold' || a.type === 'oil') {
         const sym = a.type === 'gold' ? 'GC=F' : 'CL=F';
         const { price, currency } = await fetchYahoo(sym);
-        a.currentPrice = currency === 'EUR' ? price : await usdToEur(price);
+        priceEur = currency === 'EUR' ? price : await usdToEur(price);
       } else {
         const { price, currency } = await fetchYahoo(a.symbol);
-        a.currentPrice = currency === 'EUR' ? price : await usdToEur(price);
+        priceEur = currency === 'EUR' ? price : await usdToEur(price);
       }
+      a.currentPrice = +priceEur.toFixed(4);
+      a.lastFetched = Date.now();
+      delete a.lastError;
       ok++;
-    } catch (e) { console.warn('fetch failed', a.name, e); fail++; }
-    await new Promise(r => setTimeout(r, 400));
+    } catch (e) {
+      console.warn('fetch failed:', a.name, a.symbol, e);
+      a.lastError = String(e.message || e).slice(0, 40);
+      failedNames.push(a.name);
+      fail++;
+    }
+    await new Promise(r => setTimeout(r, 350));
   }
   saveState(s); render();
   btn.classList.remove('loading');
   btn.textContent = '🔄 Обнови цени';
-  toast(`Обновени: ${ok}${fail ? `, грешки: ${fail}` : ''}`, fail ? 'error' : 'success');
+  if (fail === 0) toast(`✓ Обновени ${ok} актива`, 'success');
+  else if (ok === 0) toast(`✗ Нищо не се обнови (${fail} грешки)`, 'error');
+  else toast(`Обновени ${ok}, грешки ${fail}: ${failedNames.join(', ')}`, 'error');
 };
 
 // ========== IMPORT / EXPORT / RESET ==========
@@ -801,7 +848,7 @@ document.getElementById('importFile').onchange = e => {
   reader.readAsText(f);
 };
 document.getElementById('resetBtn').onclick = () => {
-  if (!confirm('Нулирай ВСИЧКО (включително demo данните)?')) return;
+  if (!confirm('Нулирай ВСИЧКО?')) return;
   localStorage.removeItem(STORAGE_KEY);
   eurRateCache = null;
   render(); toast('Нулирано', 'success');
@@ -815,7 +862,7 @@ function toast(msg, type='success') {
   t.textContent = msg;
   t.className = 'toast show ' + type;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
 }
 
 // ========== ADD BUTTONS ==========
