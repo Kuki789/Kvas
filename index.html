@@ -2,8 +2,16 @@
 <html lang="bg">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>💸 Моят финансов dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>💸 Моят dashboard</title>
+
+<!-- Настройки за iOS (Начален екран и иконка) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Финанси">
+<link rel="apple-touch-icon" href="https://emojicdn.elk.sh/💸?style=apple">
+<link rel="icon" type="image/png" href="https://emojicdn.elk.sh/💸?style=apple">
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,7 +24,7 @@
   --accent:#8b5cf6; --yellow:#f59e0b;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 16px 80px}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 16px 80px;-webkit-tap-highlight-color:transparent}
 .app{max-width:1100px;margin:0 auto}
 
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px}
@@ -819,7 +827,6 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
         } else if (currency === 'GBP') {
           finalPrice = await gbpToEur(price);
         } else if (currency === 'GBp' || currency === 'GBX') {
-          // Лондонските акции връщат в пенсове, делим на 100
           finalPrice = await gbpToEur(price / 100); 
         } else {
           finalPrice = await usdToEur(price); 
@@ -835,7 +842,6 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
       failedNames.push(a.name);
       fail++;
     }
-    // Изчакваме 600ms, за да не ни блокира Yahoo за твърде много заявки
     await new Promise(r => setTimeout(r, 600));
   }
   saveState(s); render();
