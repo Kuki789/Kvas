@@ -239,12 +239,11 @@ const CATEGORIES = {
 const ASSET_TYPES = {
   crypto: { label: 'Крипто', icon: '₿',  hint: 'CoinGecko ID: bitcoin, ethereum...' },
   stock:  { label: 'Акция',  icon: '📈', hint: 'Yahoo тикер: MSTR, MCD, SAP.DE...' },
-  etf:    { label: 'ETF',    icon: '📊', hint: 'Yahoo тикер: VWCE.DE, IBC4.DE...' },
+  etf:    { label: 'ETF',    icon: '📊', hint: 'Yahoo тикер: VWCE.DE, QDV5.DE, 2B78.DE...' },
   gold:   { label: 'Злато',  icon: '🥇', hint: 'Yahoo тикер: GC=F' },
   oil:    { label: 'Петрол', icon: '🛢️', hint: 'Yahoo тикер: CL=F' }
 };
-const STORAGE_KEY = 'finance_dashboard_v4';
-const CORS_PROXY = 'https://proxy.cors.dev/';
+const STORAGE_KEY = 'finance_dashboard_v5';
 
 // ========== HELPERS ==========
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -268,7 +267,7 @@ const timeAgo = ts => {
 function defaultState() {
   const today = new Date().toISOString().split('T')[0];
   return {
-    version: 4,
+    version: 5,
     baseDate: today,
     baseSalary: 2000,
     baseCash: 5000,
@@ -289,9 +288,8 @@ function defaultState() {
       { id: uid(), type:'etf', symbol:'VWCE.DE', name:'VWCE ETF', quantity:6, buyPrice:110, currentPrice:118, taxRate:0.26375 },
       { id: uid(), type:'stock', symbol:'MSTR', name:'Strategy', quantity:1, buyPrice:150, currentPrice:180, taxRate:0.26375 },
       { id: uid(), type:'stock', symbol:'MCD', name:'McDonald\'s', quantity:2, buyPrice:250, currentPrice:290, taxRate:0.26375 },
-      { id: uid(), type:'etf', symbol:'IBC4.DE', name:'iShares MSCI South Africa', quantity:1, buyPrice:15, currentPrice:16, taxRate:0.26375 },
-      { id: uid(), type:'etf', symbol:'NDIA.DE', name:'iShares MSCI India', quantity:0.5, buyPrice:90, currentPrice:102, taxRate:0.26375 },
-      { id: uid(), type:'etf', symbol:'LOCK.DE', name:'iShares Digital Security', quantity:1, buyPrice:8, currentPrice:10, taxRate:0.26375 }
+      { id: uid(), type:'etf', symbol:'QDV5.DE', name:'iShares MSCI India', quantity:0.5, buyPrice:90, currentPrice:102, taxRate:0.26375 },
+      { id: uid(), type:'etf', symbol:'2B78.DE', name:'iShares Digital Security', quantity:1, buyPrice:8, currentPrice:10, taxRate:0.26375 }
     ],
     history: []
   };
@@ -748,14 +746,46 @@ async function usdToEur(usd) {
   return usd * eurRateCache;
 }
 
+let gbpRateCache = null;
+async function gbpToEur(gbp) {
+  if (gbpRateCache === null) {
+    try {
+      const r = await fetch('https://api.frankfurter.app/latest?from=GBP&to=EUR');
+      const d = await r.json();
+      gbpRateCache = d.rates.EUR || 1.17;
+    } catch { gbpRateCache = 1.17; }
+  }
+  return gbp * gbpRateCache;
+}
+
 async function fetchYahooPrice(symbol) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`;
-  const response = await fetch(CORS_PROXY + url, { credentials: 'omit' });
-  if (!response.ok) throw new Error('Yahoo грешка');
-  const body = await response.json();
-  const meta = body?.chart?.result?.[0]?.meta;
-  if (!meta || typeof meta.regularMarketPrice !== 'number') throw new Error('Няма цена');
-  return { price: meta.regularMarketPrice, currency: meta.currency || 'USD' };
+  
+  // Първи опит: proxy.cors.dev
+  try {
+    const response = await fetch('https://proxy.cors.dev/' + url, { credentials: 'omit' });
+    if (response.ok) {
+      const body = await response.json();
+      const meta = body?.chart?.result?.[0]?.meta;
+      if (meta && typeof meta.regularMarketPrice === 'number') {
+         return { price: meta.regularMarketPrice, currency: meta.currency || 'USD' };
+      }
+    }
+  } catch (e) { console.warn('Proxy 1 failed for', symbol); }
+
+  // Втори опит: corsproxy.io
+  try {
+    const response = await fetch('https://corsproxy.io/?' + encodeURIComponent(url), { credentials: 'omit' });
+    if (response.ok) {
+      const body = await response.json();
+      const meta = body?.chart?.result?.[0]?.meta;
+      if (meta && typeof meta.regularMarketPrice === 'number') {
+         return { price: meta.regularMarketPrice, currency: meta.currency || 'USD' };
+      }
+    }
+  } catch (e) { console.warn('Proxy 2 failed for', symbol); }
+
+  throw new Error('Yahoo грешка');
 }
 
 async function fetchCryptoPrice(id) {
@@ -781,12 +811,17 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
         finalPrice = await fetchCryptoPrice(a.symbol);
       } else {
         const { price, currency } = await fetchYahooPrice(a.symbol);
+        
         if (currency === 'EUR') {
           finalPrice = price;
         } else if (currency === 'USD') {
           finalPrice = await usdToEur(price);
+        } else if (currency === 'GBP') {
+          finalPrice = await gbpToEur(price);
+        } else if (currency === 'GBp' || currency === 'GBX') {
+          // Лондонските акции връщат в пенсове, делим на 100
+          finalPrice = await gbpToEur(price / 100); 
         } else {
-          // Fallback за други валути (GBP, etc.) - тук може да се разшири
           finalPrice = await usdToEur(price); 
         }
       }
@@ -800,7 +835,8 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
       failedNames.push(a.name);
       fail++;
     }
-    await new Promise(r => setTimeout(r, 250));
+    // Изчакваме 600ms, за да не ни блокира Yahoo за твърде много заявки
+    await new Promise(r => setTimeout(r, 600));
   }
   saveState(s); render();
   btn.classList.remove('loading');
@@ -838,6 +874,7 @@ document.getElementById('resetBtn').onclick = () => {
   if (!confirm('Нулирай ВСИЧКО?')) return;
   localStorage.removeItem(STORAGE_KEY);
   eurRateCache = null;
+  gbpRateCache = null;
   render(); toast('Нулирано', 'success');
 };
 document.getElementById('baseBtn').onclick = openCashModal;
