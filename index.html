@@ -23,7 +23,7 @@
   --accent:#8b5cf6; --yellow:#f59e0b; --blue:#3b82f6;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 16px 80px;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 16px 90px;-webkit-tap-highlight-color:transparent}
 .app{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;}
 
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;order:-1;}
@@ -34,10 +34,20 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
 header button.btn-layout{background:var(--accent);color:#fff;border:none;}
 header button.btn-layout.edit-active{background:var(--green);}
 
+/* TABS */
+.tab-content{display:none; flex-direction:column; width:100%;}
+.tab-content.active{display:flex;}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 0;padding-bottom:calc(10px + env(safe-area-inset-bottom));z-index:1000;}
+.bottom-nav button{background:none;border:none;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;width:100%;font-family:inherit;transition:color .2s;}
+.bottom-nav button.active{color:var(--accent);font-weight:600;}
+.bottom-nav button span{font-size:11px;}
+
 /* LAYOUT CONTROLS */
 .layout-controls{display:none; gap:6px; margin-bottom:10px; justify-content:flex-end;}
 body.edit-layout .layout-controls{display:flex;}
-.layout-controls button{background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px;}
+.layout-controls button{background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px; font-family:inherit;}
 .layout-controls button:active{background:var(--accent);}
 
 .hero{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(99,102,241,.04));border:1px solid var(--border);border-radius:20px;padding:30px 24px;text-align:center;margin-bottom:20px;position:relative;overflow:hidden}
@@ -198,7 +208,7 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
 .btn-primary{background:var(--accent);border:none;color:#fff;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;flex:1}
 .btn-danger{background:var(--red-bg);border:1px solid rgba(239,68,68,.3);color:var(--red);padding:12px 20px;border-radius:10px;font-size:14px;cursor:pointer}
 
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;z-index:2000}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;z-index:2000}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.success{border-color:var(--green);color:var(--green)}
 .toast.error{border-color:var(--red);color:var(--red)}
@@ -217,188 +227,240 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
     </div>
   </header>
 
-  <!-- HERO -->
-  <section class="hero" id="sec-hero">
-    <div class="layout-controls">
-      <button onclick="moveSection('sec-hero', -1)">⬆️ Нагоре</button>
-      <button onclick="moveSection('sec-hero', 1)">⬇️ Надолу</button>
-    </div>
-    <div class="hero-label">Общо нетно богатство</div>
-    <div class="hero-value" id="heroNetWorth">0 €</div>
-    <div class="hero-sub">
-      <div>💳 В сметки<span id="heroCash">0 €</span></div>
-      <div>📈 Инвестиции<span id="heroInvest">0 €</span></div>
-    </div>
-    
-    <div class="runway-grid">
-      <div class="runway-card" onclick="openExpenseModal()">
-        <div class="runway-title">⏳ Общо месеци живот <span style="color:var(--text);font-size:10px;" id="currentExpenseLbl">1500 €/мес</span></div>
-        <div class="runway-val" id="heroMonths" style="color:var(--green)">0.0 <span>мес.</span></div>
-        <div class="runway-bar"><div class="runway-fill bg-green" id="heroMonthsBar" style="width:0%"></div></div>
+  <!-- ================= TAB: HOME ================= -->
+  <div id="tab-home" class="tab-content active">
+    <section class="hero" id="sec-hero">
+      <div class="layout-controls">
+        <button onclick="moveSection('sec-hero', -1)">⬆️ Нагоре</button>
+        <button onclick="moveSection('sec-hero', 1)">⬇️ Надолу</button>
       </div>
-      <div class="runway-card">
-        <div class="runway-title">💵 Само с кеш пари</div>
-        <div class="runway-val" id="heroCashMonths" style="color:var(--yellow)">0.0 <span>мес.</span></div>
-        <div class="runway-bar"><div class="runway-fill bg-yellow" id="heroCashMonthsBar" style="width:0%"></div></div>
+      <div class="hero-label">Общо нетно богатство</div>
+      <div class="hero-value" id="heroNetWorth">0 €</div>
+      <div class="hero-sub">
+        <div>💳 В сметки<span id="heroCash">0 €</span></div>
+        <div>📈 Инвестиции<span id="heroInvest">0 €</span></div>
       </div>
-    </div>
-  </section>
-
-  <!-- WALLETS -->
-  <section class="card" id="sec-wallets">
-    <div class="layout-controls">
-      <button onclick="moveSection('sec-wallets', -1)">⬆️ Нагоре</button>
-      <button onclick="moveSection('sec-wallets', 1)">⬇️ Надолу</button>
-    </div>
-    <div class="section-head">
-      <h2>💳 Моите пари (Сметки)</h2>
-      <div style="display:flex;gap:8px">
-        <button class="btn-sm" onclick="openTransferModal()">🔁 Трансфер</button>
-        <button class="btn-add" onclick="openWalletModal()">+ Сметка</button>
+      
+      <div class="runway-grid">
+        <div class="runway-card" onclick="openExpenseModal()">
+          <div class="runway-title">⏳ Общо месеци живот <span style="color:var(--text);font-size:10px;" id="currentExpenseLbl">1500 €/мес</span></div>
+          <div class="runway-val" id="heroMonths" style="color:var(--green)">0.0 <span>мес.</span></div>
+          <div class="runway-bar"><div class="runway-fill bg-green" id="heroMonthsBar" style="width:0%"></div></div>
+        </div>
+        <div class="runway-card">
+          <div class="runway-title">💵 Само с кеш пари</div>
+          <div class="runway-val" id="heroCashMonths" style="color:var(--yellow)">0.0 <span>мес.</span></div>
+          <div class="runway-bar"><div class="runway-fill bg-yellow" id="heroCashMonthsBar" style="width:0%"></div></div>
+        </div>
       </div>
-    </div>
-    <div id="walletsList"></div>
-  </section>
+    </section>
 
-  <!-- POCKETS -->
-  <section class="card" id="sec-pockets">
-    <div class="layout-controls">
-      <button onclick="moveSection('sec-pockets', -1)">⬆️ Нагоре</button>
-      <button onclick="moveSection('sec-pockets', 1)">⬇️ Надолу</button>
-    </div>
-    <div class="section-head">
-      <h2>💼 Джобове (Спестявания)</h2>
-      <button class="btn-add" onclick="openPocketModal()">+ Джоб</button>
-    </div>
-    <div style="font-size:11px; color:var(--muted); margin-bottom:12px; line-height:1.4;">
-      Джобовете са "виртуални пликове" в реалните ти сметки. Парите стоят в Револют/Кеш, но са заключени за конкретна цел (напр. Почивка).
-    </div>
-    <div id="pocketsList"></div>
-  </section>
-
-  <!-- STATISTICS CHART -->
-  <section class="card" id="sec-expenses">
-    <div class="layout-controls">
-      <button onclick="moveSection('sec-expenses', -1)">⬆️ Нагоре</button>
-      <button onclick="moveSection('sec-expenses', 1)">⬇️ Надолу</button>
-    </div>
-    <div class="section-head">
-      <h2>📊 Статистика по категории</h2>
-    </div>
-    <div class="filters" id="statFilters">
-      <button class="filter-btn active" data-period="monthly">Този месец</button>
-      <button class="filter-btn" data-period="weekly">Тази седмица</button>
-      <button class="filter-btn" data-period="yearly">Тази година</button>
-      <button class="filter-btn" data-period="all">Всичко</button>
-      <input type="month" id="statMonthPicker" class="filter-btn" title="Избери конкретен месец">
-    </div>
-    <div class="chart-container-50">
-      <div class="chart-box">
-        <h3>🔴 Разходи</h3>
-        <div class="chart-wrap" style="width:100%;"><canvas id="expenseChart"></canvas></div>
-        <div id="expenseLegend" style="font-size:13px; line-height:2; width:100%; margin-top:10px;"></div>
+    <section class="card" id="sec-wallets">
+      <div class="layout-controls">
+        <button onclick="moveSection('sec-wallets', -1)">⬆️ Нагоре</button>
+        <button onclick="moveSection('sec-wallets', 1)">⬇️ Надолу</button>
       </div>
-      <div class="chart-box">
-        <h3>🟢 Приходи</h3>
-        <div class="chart-wrap" style="width:100%;"><canvas id="incomeChart"></canvas></div>
-        <div id="incomeLegend" style="font-size:13px; line-height:2; width:100%; margin-top:10px;"></div>
+      <div class="section-head">
+        <h2>💳 Моите пари (Сметки)</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sm" onclick="openTransferModal()">🔁 Трансфер</button>
+          <button class="btn-add" onclick="openWalletModal()">+ Сметка</button>
+        </div>
       </div>
-    </div>
-  </section>
+      <div id="walletsList"></div>
+    </section>
 
-  <!-- HISTORY CHART -->
-  <section class="card" id="sec-history">
-    <div class="layout-controls">
-      <button onclick="moveSection('sec-history', -1)">⬆️ Нагоре</button>
-      <button onclick="moveSection('sec-history', 1)">⬇️ Надолу</button>
-    </div>
-    <div class="section-head">
-      <h2>📈 История и Статистика</h2>
-      <button class="btn-add" id="snapBtn">📸 Ръчен запис</button>
-    </div>
-    <div class="filters" id="chartFilters" style="margin-bottom:15px;">
-      <button class="filter-btn active" data-mode="networth">Нетно богатство</button>
-      <button class="filter-btn" data-mode="months">Месеци живот</button>
-    </div>
-    <div class="chart-wrap" style="height:200px;"><canvas id="chart"></canvas></div>
-    
-    <h4 style="font-size:13px; margin-top:20px; color:var(--muted);">📋 Документална история на месеците живот:</h4>
-    <div class="history-list" id="runwayHistoryList"></div>
-  </section>
-
-  <!-- BUDGETS -->
-  <section class="card" id="sec-budgets">
-    <div class="layout-controls">
-      <button onclick="moveSection('sec-budgets', -1)">⬆️ Нагоре</button>
-      <button onclick="moveSection('sec-budgets', 1)">⬇️ Надолу</button>
-    </div>
-    <div class="section-head">
-      <h2>🎯 Бюджети</h2>
-      <button class="btn-add" onclick="openBudgetModal()">+ Бюджет</button>
-    </div>
-    <div id="budgetsList"></div>
-  </section>
-
-  <!-- ASSETS -->
-  <section class="card" id="sec-assets">
-    <div class="layout-controls">
-      <button onclick="moveSection('sec-assets', -1)">⬆️ Нагоре</button>
-      <button onclick="moveSection('sec-assets', 1)">⬇️ Надолу</button>
-    </div>
-    <div class="section-head">
-      <h2>📊 Портфолио</h2>
-      <div style="display:flex;gap:8px">
-        <button class="btn-sm" id="fetchPricesBtn">🔄 Цени</button>
-        <button class="btn-add" onclick="openAssetModal()">+ Актив</button>
+    <section class="card" id="sec-pockets">
+      <div class="layout-controls">
+        <button onclick="moveSection('sec-pockets', -1)">⬆️ Нагоре</button>
+        <button onclick="moveSection('sec-pockets', 1)">⬇️ Надолу</button>
       </div>
-    </div>
-    <div class="chart-wrap" style="height: 200px; margin-bottom: 24px;">
-      <canvas id="allocationChart"></canvas>
-    </div>
-    <div id="assetsList"></div>
-  </section>
+      <div class="section-head">
+        <h2>💼 Джобове (Спестявания)</h2>
+        <button class="btn-add" onclick="openPocketModal()">+ Джоб</button>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:12px; line-height:1.4;">
+        Джобовете са "виртуални пликове" в реалните ти сметки. Парите стоят в Револют/Кеш, но са заключени за конкретна цел (напр. Почивка).
+      </div>
+      <div id="pocketsList"></div>
+    </section>
 
-  <!-- TRANSACTIONS -->
-  <section class="card" id="sec-transactions">
-    <div class="layout-controls">
-      <button onclick="moveSection('sec-transactions', -1)">⬆️ Нагоре</button>
-      <button onclick="moveSection('sec-transactions', 1)">⬇️ Надолу</button>
-    </div>
-    <div class="section-head">
-      <h2>📝 Дневник</h2>
-      <button class="btn-add" onclick="openTxModal()">+ Запис</button>
-    </div>
-    <div class="filters" id="txFilters">
-      <button class="filter-btn active" data-period="monthly">Този месец</button>
-      <button class="filter-btn" data-period="weekly">Тази седмица</button>
-      <button class="filter-btn" data-period="yearly">Тази година</button>
-      <button class="filter-btn" data-period="all">Всичко</button>
-      <input type="month" id="txMonthPicker" class="filter-btn" title="Избери конкретен месец">
-    </div>
-    <div id="transactionsList"></div>
-  </section>
+    <section class="card" id="sec-budgets">
+      <div class="layout-controls">
+        <button onclick="moveSection('sec-budgets', -1)">⬆️ Нагоре</button>
+        <button onclick="moveSection('sec-budgets', 1)">⬇️ Надолу</button>
+      </div>
+      <div class="section-head">
+        <h2>🎯 Бюджети</h2>
+        <button class="btn-add" onclick="openBudgetModal()">+ Бюджет</button>
+      </div>
+      <div id="budgetsList"></div>
+    </section>
 
-  <!-- WISHLIST (BITCOIN STANDARD) -->
-  <section class="card" id="sec-wishlist">
-    <div class="layout-controls">
-      <button onclick="moveSection('sec-wishlist', -1)">⬆️ Нагоре</button>
-      <button onclick="moveSection('sec-wishlist', 1)">⬇️ Надолу</button>
-    </div>
-    <div class="section-head">
-      <h2>
-        <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="16" cy="16" r="16" fill="#f7931a"/>
-          <path fill="#fff" d="M22.5 14.1c.3-2.1-1.3-3.2-3.5-3.9l.7-2.8-1.8-.4-.7 2.7c-.5-.1-1-.2-1.5-.3l.7-2.7-1.8-.4-.7 2.8c-.4-.1-.8-.2-1.2-.3l-2.4-.6-.4 1.9s1.3.3 1.3.3c.7.2.9.7.8 1.1l-.8 3.4c.1 0 .1.1.2.1l-.3-.1-.9 3.7c-.1.2-.2.5-.7.4 0 0-1.3-.3-1.3-.3l-.8 2 2.3.6c.4.1.8.2 1.3.3l-.7 2.9 1.8.4.7-2.8c.5.1 1 .2 1.5.3l-.7 2.8 1.8.4.7-2.9c2.8.5 4.9.3 5.8-2.2.7-2-.1-3.1-1.5-3.8 1.1-.3 1.9-1 2.1-2.7zm-4.7 4.8c-.6 2.3-4.3 1.1-5.5.8l.9-3.8c1.2.3 5.1.9 4.6 3zm.6-4.7c-.5 2-3.9 1-4.9.7l.8-3.5c1 .2 4.6.8 4.1 2.8z"/>
-        </svg>
-        Биткойн Стандарт
-      </h2>
-      <button class="btn-add" onclick="openWishModal()">+ Желание</button>
-    </div>
-    <div style="font-size:11px; color:var(--muted); margin-bottom:12px; line-height:1.4;">
-      Следи дали желаните от теб неща поевтиняват или поскъпват <b>спрямо Биткойн</b>. Колкото по-малко сатоши струват, толкова по-достъпни стават.
-    </div>
-    <div id="wishlistContainer"></div>
-  </section>
+    <section class="card" id="sec-assets">
+      <div class="layout-controls">
+        <button onclick="moveSection('sec-assets', -1)">⬆️ Нагоре</button>
+        <button onclick="moveSection('sec-assets', 1)">⬇️ Надолу</button>
+      </div>
+      <div class="section-head">
+        <h2>📊 Портфолио</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sm" id="fetchPricesBtn">🔄 Цени</button>
+          <button class="btn-add" onclick="openAssetModal()">+ Актив</button>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height: 200px; margin-bottom: 24px;">
+        <canvas id="allocationChart"></canvas>
+      </div>
+      <div id="assetsList"></div>
+    </section>
+
+    <section class="card" id="sec-transactions">
+      <div class="layout-controls">
+        <button onclick="moveSection('sec-transactions', -1)">⬆️ Нагоре</button>
+        <button onclick="moveSection('sec-transactions', 1)">⬇️ Надолу</button>
+      </div>
+      <div class="section-head">
+        <h2>📝 Дневник</h2>
+        <button class="btn-add" onclick="openTxModal()">+ Запис</button>
+      </div>
+      <div class="filters" id="txFilters">
+        <button class="filter-btn active" data-period="monthly">Този месец</button>
+        <button class="filter-btn" data-period="weekly">Тази седмица</button>
+        <button class="filter-btn" data-period="yearly">Тази година</button>
+        <button class="filter-btn" data-period="all">Всичко</button>
+        <input type="month" id="txMonthPicker" class="filter-btn" title="Избери конкретен месец">
+      </div>
+      <div id="transactionsList"></div>
+    </section>
+
+    <section class="card" id="sec-wishlist">
+      <div class="layout-controls">
+        <button onclick="moveSection('sec-wishlist', -1)">⬆️ Нагоре</button>
+        <button onclick="moveSection('sec-wishlist', 1)">⬇️ Надолу</button>
+      </div>
+      <div class="section-head">
+        <h2>
+          <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="16" r="16" fill="#f7931a"/>
+            <path fill="#fff" d="M22.5 14.1c.3-2.1-1.3-3.2-3.5-3.9l.7-2.8-1.8-.4-.7 2.7c-.5-.1-1-.2-1.5-.3l.7-2.7-1.8-.4-.7 2.8c-.4-.1-.8-.2-1.2-.3l-2.4-.6-.4 1.9s1.3.3 1.3.3c.7.2.9.7.8 1.1l-.8 3.4c.1 0 .1.1.2.1l-.3-.1-.9 3.7c-.1.2-.2.5-.7.4 0 0-1.3-.3-1.3-.3l-.8 2 2.3.6c.4.1.8.2 1.3.3l-.7 2.9 1.8.4.7-2.8c.5.1 1 .2 1.5.3l-.7 2.8 1.8.4.7-2.9c2.8.5 4.9.3 5.8-2.2.7-2-.1-3.1-1.5-3.8 1.1-.3 1.9-1 2.1-2.7zm-4.7 4.8c-.6 2.3-4.3 1.1-5.5.8l.9-3.8c1.2.3 5.1.9 4.6 3zm.6-4.7c-.5 2-3.9 1-4.9.7l.8-3.5c1 .2 4.6.8 4.1 2.8z"/>
+          </svg>
+          Биткойн Стандарт
+        </h2>
+        <button class="btn-add" onclick="openWishModal()">+ Желание</button>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:12px; line-height:1.4;">
+        Следи дали желаните от теб неща поевтиняват или поскъпват <b>спрямо Биткойн</b>. Колкото по-малко сатоши струват, толкова по-достъпни стават.
+      </div>
+      <div id="wishlistContainer"></div>
+    </section>
+  </div>
+
+  <!-- ================= TAB: STATS ================= -->
+  <div id="tab-stats" class="tab-content">
+    <section class="card">
+      <div class="section-head">
+        <h2>📊 Статистика по категории</h2>
+      </div>
+      <div class="filters" id="statFilters">
+        <button class="filter-btn active" data-period="monthly">Този месец</button>
+        <button class="filter-btn" data-period="weekly">Тази седмица</button>
+        <button class="filter-btn" data-period="yearly">Тази година</button>
+        <button class="filter-btn" data-period="all">Всичко</button>
+        <input type="month" id="statMonthPicker" class="filter-btn" title="Избери конкретен месец">
+      </div>
+      <div class="chart-container-50">
+        <div class="chart-box">
+          <h3>🔴 Разходи</h3>
+          <div class="chart-wrap" style="width:100%;"><canvas id="expenseChart"></canvas></div>
+          <div id="expenseLegend" style="font-size:13px; line-height:2; width:100%; margin-top:10px;"></div>
+        </div>
+        <div class="chart-box">
+          <h3>🟢 Приходи</h3>
+          <div class="chart-wrap" style="width:100%;"><canvas id="incomeChart"></canvas></div>
+          <div id="incomeLegend" style="font-size:13px; line-height:2; width:100%; margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS TRANSACTIONS -->
+    <section class="card">
+      <div class="section-head">
+        <h2>📝 Транзакции за периода</h2>
+      </div>
+      <div id="statTransactionsList"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>📈 История на богатството</h2>
+      </div>
+      <div class="filters" id="chartFilters" style="margin-bottom:15px;">
+        <button class="filter-btn active" data-mode="networth">Нетно богатство</button>
+        <button class="filter-btn" data-mode="months">Месеци живот</button>
+      </div>
+      <div class="chart-wrap" style="height:250px;"><canvas id="chart"></canvas></div>
+      
+      <h4 style="font-size:13px; margin-top:20px; color:var(--muted);">📋 Документална история на месеците живот:</h4>
+      <div class="history-list" id="runwayHistoryList"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>₿ Биткойн Стандарт - История</h2>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:15px;">Тук виждаш визуално как се е променяла цената в сатоши на всяко твое желание през дните.</div>
+      <div class="chart-wrap" style="height:250px;"><canvas id="btcChart"></canvas></div>
+    </section>
+  </div>
+
+  <!-- ================= TAB: SETTINGS ================= -->
+  <div id="tab-settings" class="tab-content">
+    <section class="card">
+      <div class="section-head">
+        <h2>⚙️ Настройки</h2>
+      </div>
+      
+      <div class="settings-group">
+        <h3>📊 Месечен разход за живот</h3>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <input type="number" id="settingExpenseInput" style="flex:1; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:11px 14px; border-radius:10px; font-size:14px;" placeholder="1500">
+          <button class="btn-add" onclick="saveExpenseFromSettings()">Запази</button>
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-top:6px;">Използва се за изчисляване на месеците живот.</div>
+      </div>
+
+      <div class="settings-group">
+        <h3>📥 Импорт от Excel</h3>
+        <button class="settings-btn" onclick="document.getElementById('excelImportFile').click()">Избери Excel файл (.xlsx) <span>📊</span></button>
+        <input type="file" id="excelImportFile" accept=".xlsx, .xls" hidden>
+        <div style="font-size:11px; color:var(--muted); margin-top:6px;">Автоматично ще разпознае сметки, категории и ще обърне всичко в евро.</div>
+      </div>
+
+      <div class="settings-group">
+        <h3>💾 Данни и Backup</h3>
+        <button class="settings-btn" id="exportBtn">⬇️ Експорт на данни (JSON) <span>💾</span></button>
+        <button class="settings-btn" id="importBtn">⬆️ Импорт на данни (JSON) <span>📂</span></button>
+        <input type="file" id="importFile" accept=".json" hidden>
+      </div>
+
+      <div class="settings-group">
+        <h3>📸 Запис на моментно състояние</h3>
+        <button class="settings-btn" id="snapBtn">Направи Snapshot сега <span>📸</span></button>
+      </div>
+
+      <div class="settings-group" style="border-color:var(--red-bg);">
+        <h3 style="color:var(--red);">Опасна зона</h3>
+        <button class="settings-btn" id="resetBtn" style="color:var(--red);">🗑️ Нулирай всичко <span>⚠️</span></button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="active" onclick="switchTab('home')">🏠<span>Табло</span></button>
+    <button onclick="switchTab('stats')">📊<span>Статистика</span></button>
+    <button onclick="switchTab('settings')">⚙️<span>Настройки</span></button>
+  </nav>
 </div>
 
 <!-- MODALS -->
@@ -451,30 +513,37 @@ let currentStatMonth = '';
 let currentTxFilter = 'monthly';
 let currentTxMonth = '';
 let currentChartMode = 'networth';
+let currentTab = 'home';
 
 // ========== DATE HELPERS ==========
-function getPeriodStart(period) {
-  const now = new Date();
-  if (period === 'weekly') {
-    const day = now.getDay() || 7;
-    const diff = now.getDate() - day + 1;
-    return new Date(now.setDate(diff)).toISOString().split('T')[0];
-  }
-  if (period === 'monthly') {
-    return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-  }
-  if (period === 'yearly') {
-    return new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
-  }
-  return '1970-01-01';
-}
-
+// Правилно филтриране (Начална и Крайна дата)
 function filterData(dataArray, dateKey, period, specificMonth) {
   if (specificMonth) {
     return dataArray.filter(tx => tx[dateKey].startsWith(specificMonth));
   }
-  const startDate = getPeriodStart(period);
-  return dataArray.filter(tx => tx[dateKey] >= startDate);
+  if (period === 'all') return dataArray;
+
+  const now = new Date();
+  let start, end;
+
+  if (period === 'weekly') {
+    const day = now.getDay() || 7;
+    const diff = now.getDate() - day + 1;
+    start = new Date(now.getFullYear(), now.getMonth(), diff);
+    end = new Date(now.getFullYear(), now.getMonth(), diff + 6);
+  } else if (period === 'monthly') {
+    start = new Date(now.getFullYear(), now.getMonth(), 1);
+    end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  } else if (period === 'yearly') {
+    start = new Date(now.getFullYear(), 0, 1);
+    end = new Date(now.getFullYear(), 11, 31);
+  }
+
+  // Конвертираме до YYYY-MM-DD за сравнение
+  const startStr = start.toISOString().split('T')[0];
+  const endStr = end.toISOString().split('T')[0];
+
+  return dataArray.filter(tx => tx[dateKey] >= startStr && tx[dateKey] <= endStr);
 }
 
 // ========== STATE ==========
@@ -610,6 +679,42 @@ function saveDailySnapshot(s) {
   saveState(s);
 }
 
+// ========== TABS LOGIC ==========
+window.switchTab = (tabId) => {
+  currentTab = tabId;
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.bottom-nav button').forEach(el => el.classList.remove('active'));
+  
+  document.getElementById('tab-' + tabId).classList.add('active');
+  
+  const tabs = ['home', 'stats', 'settings'];
+  const idx = tabs.indexOf(tabId);
+  if (idx > -1) {
+    document.querySelectorAll('.bottom-nav button')[idx].classList.add('active');
+  }
+
+  const layoutBtn = document.getElementById('layoutBtn');
+  if (tabId === 'home') {
+    layoutBtn.style.display = 'flex';
+  } else {
+    layoutBtn.style.display = 'none';
+    document.body.classList.remove('edit-layout');
+    layoutBtn.textContent = '🔀 Подредба';
+    layoutBtn.classList.remove('edit-active');
+  }
+
+  // Fix hidden tab rendering issue for Chart.js
+  if (tabId === 'stats') {
+    setTimeout(() => {
+      const s = loadState();
+      renderStatistics(s);
+      renderChart(s);
+      renderStatTransactions(s);
+      renderBtcChart(s);
+    }, 100);
+  }
+};
+
 // ========== LAYOUT LOGIC ==========
 let isEditingLayout = false;
 
@@ -658,7 +763,6 @@ window.moveSection = (id, direction) => {
 // ========== RENDER ==========
 function render() {
   renderLayout();
-
   const s = loadState();
   const p = calcPortfolio(s);
   const totalCash = calcWallets(s);
@@ -671,6 +775,9 @@ function render() {
   const mExp = s.monthlyExpense || 1500;
   document.getElementById('currentExpenseLbl').textContent = `${fmtEur(mExp)}/мес`;
   
+  const setExpInput = document.getElementById('settingExpenseInput');
+  if (setExpInput) setExpInput.value = mExp;
+
   const totalMonths = mExp > 0 ? (netWorth / mExp) : 0;
   const cashMonths = mExp > 0 ? (totalCash / mExp) : 0;
 
@@ -687,15 +794,23 @@ function render() {
   heroCashEl.style.color = cashMonths >= 3 ? 'var(--green)' : cashMonths >= 1 ? 'var(--yellow)' : 'var(--red)';
   document.getElementById('heroCashMonthsBar').style.width = Math.min((cashMonths / 6) * 100, 100) + '%';
 
-  renderWallets(s, totalCash);
-  renderPockets(s);
-  renderStatistics(s);
-  renderBudgets(s);
-  renderAssets(s, p.details, p.totalAssetValue, mExp);
-  renderAllocationChart(s, p.details, p.totalAssetValue);
-  renderTransactions(s);
-  renderWishlist(s);
-  renderChart(s);
+  // Render active tab
+  if (currentTab === 'home') {
+    renderWallets(s, totalCash);
+    renderPockets(s);
+    renderBudgets(s);
+    renderAssets(s, p.details, p.totalAssetValue, mExp);
+    renderAllocationChart(s, p.details, p.totalAssetValue);
+    renderTransactions(s);
+    renderWishlist(s);
+  } else if (currentTab === 'stats') {
+    try {
+      renderStatistics(s);
+      renderChart(s);
+      renderStatTransactions(s);
+      renderBtcChart(s);
+    } catch(e) { console.error(e); }
+  }
 }
 
 function renderWallets(s, totalCash) {
@@ -708,7 +823,6 @@ function renderWallets(s, totalCash) {
   const sorted = [...s.wallets].sort((a,b) => b.balance - a.balance);
 
   el.innerHTML = sorted.map(w => {
-    const pct = totalCash > 0 ? (w.balance / totalCash * 100) : 0;
     const inPockets = s.pockets.filter(p => p.walletId === w.id).reduce((sum, p) => sum + p.balance, 0);
     const available = w.balance - inPockets;
 
@@ -776,93 +890,211 @@ function renderPockets(s) {
 
 let expenseChart, incomeChart;
 function renderStatistics(s) {
-  const expCanvas = document.getElementById('expenseChart');
-  const incCanvas = document.getElementById('incomeChart');
-  if (!expCanvas || !incCanvas) return;
+  try {
+    const expCanvas = document.getElementById('expenseChart');
+    const incCanvas = document.getElementById('incomeChart');
+    if (!expCanvas || !incCanvas) return;
+    if (expCanvas.offsetWidth === 0) return;
+
+    const filteredTxs = filterData(s.transactions, 'date', currentStatFilter, currentStatMonth);
+    
+    // === EXPENSES ===
+    const expenses = {};
+    let totalExp = 0;
+    filteredTxs.filter(tx => tx.type === 'expense').forEach(tx => {
+      if (!expenses[tx.category]) expenses[tx.category] = 0;
+      expenses[tx.category] += tx.amount;
+      totalExp += tx.amount;
+    });
+
+    const expData = Object.entries(expenses).map(([k, v]) => {
+      const cat = CATEGORIES[k] || { label: k, icon: '📦' };
+      return { key: k, label: cat.label, icon: cat.icon, value: v };
+    }).sort((a,b) => b.value - a.value);
+
+    const expLegend = document.getElementById('expenseLegend');
+    if (expData.length === 0 || totalExp === 0) {
+      if (expenseChart) { expenseChart.destroy(); expenseChart = null; }
+      expLegend.innerHTML = '<div style="color:var(--muted);text-align:center;">Няма разходи.</div>';
+    } else {
+      expLegend.innerHTML = expData.map((d) => `
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span>${d.icon} ${d.label}</span>
+          <span style="font-weight:600">${fmtEur(d.value)} <span style="color:var(--muted);font-size:11px">(${(d.value/totalExp*100).toFixed(1)}%)</span></span>
+        </div>
+      `).join('');
+
+      if (expenseChart) expenseChart.destroy();
+      const colors = ['#ef4444', '#f59e0b', '#8b5cf6', '#3b82f6', '#ec4899', '#14b8a6', '#6b7280', '#f43f5e', '#d946ef', '#84cc16'];
+      expenseChart = new Chart(expCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: expData.map(x => x.label),
+          datasets: [{ data: expData.map(x => x.value), backgroundColor: colors.slice(0, expData.length), borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmtEur(c.parsed)}` } } } }
+      });
+    }
+
+    // === INCOMES ===
+    const incomes = {};
+    let totalInc = 0;
+    filteredTxs.filter(tx => tx.type === 'income').forEach(tx => {
+      if (!incomes[tx.category]) incomes[tx.category] = 0;
+      incomes[tx.category] += tx.amount;
+      totalInc += tx.amount;
+    });
+
+    const incData = Object.entries(incomes).map(([k, v]) => {
+      const cat = INCOME_CATEGORIES[k] || { label: k, icon: '📦' };
+      return { key: k, label: cat.label, icon: cat.icon, value: v };
+    }).sort((a,b) => b.value - a.value);
+
+    const incLegend = document.getElementById('incomeLegend');
+    if (incData.length === 0 || totalInc === 0) {
+      if (incomeChart) { incomeChart.destroy(); incomeChart = null; }
+      incLegend.innerHTML = '<div style="color:var(--muted);text-align:center;">Няма приходи.</div>';
+    } else {
+      incLegend.innerHTML = incData.map((d) => `
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span>${d.icon} ${d.label}</span>
+          <span style="font-weight:600">${fmtEur(d.value)} <span style="color:var(--muted);font-size:11px">(${(d.value/totalInc*100).toFixed(1)}%)</span></span>
+        </div>
+      `).join('');
+
+      if (incomeChart) incomeChart.destroy();
+      const colors = ['#10b981', '#34d399', '#059669', '#a7f3d0', '#047857', '#6ee7b7'];
+      incomeChart = new Chart(incCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: incData.map(x => x.label),
+          datasets: [{ data: incData.map(x => x.value), backgroundColor: colors.slice(0, incData.length), borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmtEur(c.parsed)}` } } } }
+      });
+    }
+  } catch (e) {
+    console.error("Error in renderStatistics:", e);
+  }
+}
+
+function renderStatTransactions(s) {
+  const el = document.getElementById('statTransactionsList');
+  if (!el) return;
 
   const filteredTxs = filterData(s.transactions, 'date', currentStatFilter, currentStatMonth);
+  const txs = filteredTxs.sort((a,b) => new Date(b.date) - new Date(a.date));
   
-  // === EXPENSES ===
-  const expenses = {};
-  let totalExp = 0;
-  filteredTxs.filter(tx => tx.type === 'expense').forEach(tx => {
-    if (!expenses[tx.category]) expenses[tx.category] = 0;
-    expenses[tx.category] += tx.amount;
-    totalExp += tx.amount;
-  });
-
-  const expData = Object.entries(expenses).map(([k, v]) => {
-    const cat = CATEGORIES[k] || { label: k, icon: '📦' };
-    return { key: k, label: cat.label, icon: cat.icon, value: v };
-  }).sort((a,b) => b.value - a.value);
-
-  const expLegend = document.getElementById('expenseLegend');
-  if (expData.length === 0 || totalExp === 0) {
-    if (expenseChart) { expenseChart.destroy(); expenseChart = null; }
-    expLegend.innerHTML = '<div style="color:var(--muted);text-align:center;">Няма разходи.</div>';
-  } else {
-    expLegend.innerHTML = expData.map((d) => `
-      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-        <span>${d.icon} ${d.label}</span>
-        <span style="font-weight:600">${fmtEur(d.value)} <span style="color:var(--muted);font-size:11px">(${(d.value/totalExp*100).toFixed(1)}%)</span></span>
-      </div>
-    `).join('');
-
-    if (expenseChart) expenseChart.destroy();
-    const colors = ['#ef4444', '#f59e0b', '#8b5cf6', '#3b82f6', '#ec4899', '#14b8a6', '#6b7280'];
-    expenseChart = new Chart(expCanvas.getContext('2d'), {
-      type: 'doughnut',
-      data: {
-        labels: expData.map(x => x.label),
-        datasets: [{ data: expData.map(x => x.value), backgroundColor: colors.slice(0, expData.length), borderWidth: 0 }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false, cutout: '70%',
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmtEur(c.parsed)}` } } }
-      }
-    });
+  if (txs.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:14px;text-align:center;padding:20px;">Няма записи за този период.</div>';
+    return;
   }
 
-  // === INCOMES ===
-  const incomes = {};
-  let totalInc = 0;
-  filteredTxs.filter(tx => tx.type === 'income').forEach(tx => {
-    if (!incomes[tx.category]) incomes[tx.category] = 0;
-    incomes[tx.category] += tx.amount;
-    totalInc += tx.amount;
+  el.innerHTML = txs.map(tx => {
+    const isInc = tx.type === 'income';
+    const isTrf = tx.type === 'transfer';
+    
+    const allCats = { ...CATEGORIES, ...INCOME_CATEGORIES };
+    const cat = allCats[tx.category] || { label: tx.category, icon: '📦' };
+    
+    let title = tx.name;
+    let icon = '';
+    let color = 'var(--text)';
+    let sign = '-';
+
+    if (isInc) { icon = '🟢'; color = 'var(--green)'; sign = '+'; }
+    else if (isTrf) { icon = '🔁'; color = 'var(--accent)'; sign = ''; }
+    else { icon = '🔴 ' + cat.icon; color = 'var(--text)'; sign = '-'; }
+
+    let walletStr = '';
+    if (tx.pocketId) {
+      const p = s.pockets.find(x => x.id === tx.pocketId);
+      const w = s.wallets.find(x => x.id === tx.walletId);
+      if (p) walletStr = `от 💼 ${p.name} (${w ? w.name : ''})`;
+    } else if (tx.walletId) {
+      const w = s.wallets.find(x => x.id === tx.walletId);
+      if (w) walletStr = `от ${w.icon} ${w.name}`;
+    }
+    
+    if (isTrf) {
+      const fw = s.wallets.find(x => x.id === tx.fromWalletId);
+      const tw = s.wallets.find(x => x.id === tx.toWalletId);
+      walletStr = `${fw?.icon||''} ${fw?.name||''} ➔ ${tw?.icon||''} ${tw?.name||''}`;
+    }
+
+    return `
+      <div class="tx-row">
+        <div class="tx-info">
+          <div class="tx-desc">${title} <span style="font-size:11px;color:var(--muted)">${isInc ? cat.icon : icon}</span></div>
+          <div class="tx-date">${tx.date} ${walletStr ? '· ' + walletStr : ''}</div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amount" style="color:${color}">
+            ${sign}${fmtEur2(tx.amount)}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Графика за Биткойн Стандарта
+let btcChart;
+function renderBtcChart(s) {
+  const canvas = document.getElementById('btcChart');
+  if (!canvas) return;
+  if (canvas.offsetWidth === 0) return; 
+  
+  if (!s.wishlist || s.wishlist.length === 0) {
+    if(btcChart) { btcChart.destroy(); btcChart = null; }
+    canvas.parentElement.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:14px;">Няма добавени желания.</div>';
+    return;
+  }
+
+  if (!document.getElementById('btcChart')) {
+    canvas.parentElement.innerHTML = '<canvas id="btcChart"></canvas>';
+  }
+
+  // Събираме всички уникални дати от всички желания
+  const allDates = new Set();
+  s.wishlist.forEach(w => {
+    if(w.history) w.history.forEach(h => allDates.add(h.date));
+  });
+  const sortedDates = Array.from(allDates).sort();
+
+  const colors = ['#f7931a', '#8b5cf6', '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#84cc16', '#d946ef'];
+
+  const datasets = s.wishlist.map((w, i) => {
+    const data = sortedDates.map(date => {
+      if(!w.history) return null;
+      const pt = w.history.find(h => h.date === date);
+      return pt ? pt.sats : null;
+    });
+    return {
+      label: w.name,
+      data: data,
+      borderColor: colors[i % colors.length],
+      backgroundColor: colors[i % colors.length] + '22',
+      tension: 0.3,
+      spanGaps: true,
+      borderWidth: 2,
+      pointRadius: 3
+    };
   });
 
-  const incData = Object.entries(incomes).map(([k, v]) => {
-    const cat = INCOME_CATEGORIES[k] || { label: k, icon: '📦' };
-    return { key: k, label: cat.label, icon: cat.icon, value: v };
-  }).sort((a,b) => b.value - a.value);
-
-  const incLegend = document.getElementById('incomeLegend');
-  if (incData.length === 0 || totalInc === 0) {
-    if (incomeChart) { incomeChart.destroy(); incomeChart = null; }
-    incLegend.innerHTML = '<div style="color:var(--muted);text-align:center;">Няма приходи.</div>';
-  } else {
-    incLegend.innerHTML = incData.map((d) => `
-      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-        <span>${d.icon} ${d.label}</span>
-        <span style="font-weight:600">${fmtEur(d.value)} <span style="color:var(--muted);font-size:11px">(${(d.value/totalInc*100).toFixed(1)}%)</span></span>
-      </div>
-    `).join('');
-
-    if (incomeChart) incomeChart.destroy();
-    const colors = ['#10b981', '#34d399', '#059669', '#a7f3d0', '#047857'];
-    incomeChart = new Chart(incCanvas.getContext('2d'), {
-      type: 'doughnut',
-      data: {
-        labels: incData.map(x => x.label),
-        datasets: [{ data: incData.map(x => x.value), backgroundColor: colors.slice(0, incData.length), borderWidth: 0 }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false, cutout: '70%',
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmtEur(c.parsed)}` } } }
+  if (btcChart) btcChart.destroy();
+  btcChart = new Chart(document.getElementById('btcChart').getContext('2d'), {
+    type: 'line',
+    data: { labels: sortedDates, datasets: datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { color: '#7d8590', font: {family: 'Inter', size: 11}, boxWidth: 12 } } },
+      scales: {
+        x: { ticks: { color: '#5c6570' }, grid: { display: false } },
+        y: { ticks: { color: '#5c6570' }, grid: { color: '#161d29' } }
       }
-    });
-  }
+    }
+  });
 }
 
 function renderBudgets(s) {
@@ -891,13 +1123,9 @@ function renderBudgets(s) {
     const periodLbl = b.period === 'weekly' ? 'седмично' : b.period === 'monthly' ? 'месечно' : 'годишно';
 
     let calcText = '';
-    if (b.period === 'weekly') {
-      calcText = `≈ ${fmtEur(b.amount * 4.33)} / месец  ·  ${fmtEur(b.amount * 52)} / година`;
-    } else if (b.period === 'monthly') {
-      calcText = `≈ ${fmtEur(b.amount / 4.33)} / седмица  ·  ${fmtEur(b.amount * 12)} / година`;
-    } else if (b.period === 'yearly') {
-      calcText = `≈ ${fmtEur(b.amount / 12)} / месец  ·  ${fmtEur(b.amount / 52)} / седмица`;
-    }
+    if (b.period === 'weekly') calcText = `≈ ${fmtEur(b.amount * 4.33)} / месец  ·  ${fmtEur(b.amount * 52)} / година`;
+    else if (b.period === 'monthly') calcText = `≈ ${fmtEur(b.amount / 4.33)} / седмица  ·  ${fmtEur(b.amount * 12)} / година`;
+    else if (b.period === 'yearly') calcText = `≈ ${fmtEur(b.amount / 12)} / месец  ·  ${fmtEur(b.amount / 52)} / седмица`;
 
     html += `
       <div class="budget-item">
@@ -999,6 +1227,7 @@ let allocationChart;
 function renderAllocationChart(s, details, totalAssetValue) {
   const canvas = document.getElementById('allocationChart');
   if (!canvas) return;
+  if (canvas.offsetWidth === 0) return;
 
   const data = s.assets
     .map(a => ({ name: a.name, value: details[a.id].currentValue }))
@@ -1095,7 +1324,7 @@ function renderTransactions(s) {
   }).join('');
 }
 
-// Нова функция: История на транзакциите по категория
+// Функция: История на транзакциите по категория
 window.openTxHistory = (txId) => {
   const s = loadState();
   const tx = s.transactions.find(x => x.id === txId);
@@ -1105,7 +1334,6 @@ window.openTxHistory = (txId) => {
   const allCats = { ...CATEGORIES, ...INCOME_CATEGORIES };
   const cat = allCats[catId] || { label: catId, icon: '📦' };
   
-  // Взимаме всички транзакции от същата категория и същия тип
   const historyTxs = s.transactions.filter(x => x.category === catId && x.type === tx.type)
     .sort((a,b) => new Date(b.date) - new Date(a.date));
 
@@ -1145,12 +1373,12 @@ window.openTxHistory = (txId) => {
   `);
 };
 
-// Нова функция: Повторение на транзакция
+// Функция: Повторение на транзакция
 window.repeatTx = (txId) => {
   const s = loadState();
   const tx = s.transactions.find(x => x.id === txId);
   if (!tx) return;
-  openTxModal(null, tx); // Подаваме tx като шаблон
+  openTxModal(null, tx); 
 };
 
 function renderWishlist(s) {
@@ -1199,6 +1427,9 @@ function renderWishlist(s) {
 let lineChart;
 function renderChart(s) {
   const canvas = document.getElementById('chart');
+  if (!canvas) return;
+  if (canvas.offsetWidth === 0) return;
+  
   if (!s.history || s.history.length === 0) {
     if(lineChart) { lineChart.destroy(); lineChart = null; }
     canvas.parentElement.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:14px;">Натисни "🔄 Цени" или "📸 Ръчен запис".</div>';
@@ -1274,7 +1505,9 @@ document.getElementById('statFilters').addEventListener('click', (e) => {
     currentStatMonth = '';
     document.getElementById('statMonthPicker').value = '';
     document.getElementById('statMonthPicker').classList.remove('active');
-    renderStatistics(loadState());
+    const s = loadState();
+    renderStatistics(s);
+    renderStatTransactions(s);
   }
 });
 
@@ -1289,7 +1522,9 @@ document.getElementById('statMonthPicker').addEventListener('change', (e) => {
     document.querySelector('#statFilters .filter-btn[data-period="monthly"]').classList.add('active');
     currentStatFilter = 'monthly';
   }
-  renderStatistics(loadState());
+  const s = loadState();
+  renderStatistics(s);
+  renderStatTransactions(s);
 });
 
 document.getElementById('txFilters').addEventListener('click', (e) => {
