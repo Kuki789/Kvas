@@ -130,7 +130,7 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
   <section class="card">
     <div class="section-head">
       <h2>📈 История на богатството</h2>
-      <button class="btn-add" id="snapBtn">📸 Snapshot</button>
+      <button class="btn-add" id="snapBtn">📸 Ръчен запис</button>
     </div>
     <div class="chart-wrap"><canvas id="chart"></canvas></div>
   </section>
@@ -153,6 +153,11 @@ header button:hover{background:var(--surface2);border-color:#2f3d4f}
         <button class="btn-add" onclick="openAssetModal()">+ Актив</button>
       </div>
     </div>
+    <!-- Donut Chart Container -->
+    <div class="chart-wrap" style="height: 220px; margin-bottom: 24px;">
+      <canvas id="allocationChart"></canvas>
+    </div>
+    
     <div id="assetsList"></div>
   </section>
 
@@ -313,6 +318,21 @@ function calcCashflow(s) {
   return { income, expense, net: income - expense };
 }
 
+// ========== AUTOMATIC SNAPSHOT HELPER ==========
+function saveDailySnapshot(s) {
+  const p = calcPortfolio(s);
+  const today = todayStr();
+  const existingIdx = s.history.findIndex(h => h.date === today);
+  
+  if (existingIdx > -1) {
+    s.history[existingIdx].netWorth = p.totalNetWorth;
+  } else {
+    s.history.push({ date: today, netWorth: p.totalNetWorth });
+    s.history.sort((a,b) => new Date(a.date) - new Date(b.date)); // Sort chronologically
+  }
+  saveState(s);
+}
+
 // ========== RENDER ==========
 function render() {
   const s = loadState();
@@ -324,7 +344,8 @@ function render() {
   cfEl.innerHTML = `Паричен поток този месец: <span style="color:${cf.net >= 0 ? 'var(--green)' : 'var(--red)'}">${fmtEur(cf.net)}</span>`;
 
   renderBudgets(s);
-  renderAssets(s, p.details);
+  renderAssets(s, p.details, p.totalNetWorth);
+  renderAllocationChart(s, p.details, p.totalNetWorth);
   renderTransactions(s);
   renderChart(s);
 }
@@ -379,7 +400,7 @@ function renderBudgets(s) {
   el.innerHTML = html;
 }
 
-function renderAssets(s, details) {
+function renderAssets(s, details, totalNW) {
   const el = document.getElementById('assetsList');
   if (s.assets.length === 0) {
     el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма добавени активи.</div>';
@@ -408,6 +429,7 @@ function renderAssets(s, details) {
       if (d.qty <= 0) return; 
       
       const pnlClass = d.pnl >= 0 ? 'color:var(--green)' : 'color:var(--red)';
+      const pctOfPortfolio = totalNW > 0 ? (d.currentValue / totalNW) * 100 : 0;
       
       html += `
         <div class="asset-card" onclick="openAssetDetails('${a.id}')">
@@ -420,7 +442,10 @@ function renderAssets(s, details) {
           </div>
           <div class="asset-value">
             <div class="asset-total">${fmtEur(d.currentValue)}</div>
-            <div class="asset-pnl" style="${pnlClass}">${d.pnl >= 0 ? '▲' : '▼'} ${fmtEur(Math.abs(d.pnl))} (${d.pnlPct.toFixed(1)}%)</div>
+            <div class="asset-pnl" style="${pnlClass}">
+              ${d.pnl >= 0 ? '▲' : '▼'} ${fmtEur(Math.abs(d.pnl))} (${d.pnlPct.toFixed(1)}%)
+            </div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">${pctOfPortfolio.toFixed(1)}% от порт.</div>
           </div>
         </div>
       `;
@@ -428,6 +453,56 @@ function renderAssets(s, details) {
     html += `</div>`;
   }
   el.innerHTML = html;
+}
+
+let allocationChart;
+function renderAllocationChart(s, details, totalNW) {
+  const canvas = document.getElementById('allocationChart');
+  if (!canvas) return;
+
+  const data = s.assets
+    .map(a => ({ name: a.name, value: details[a.id].currentValue }))
+    .filter(x => x.value > 0)
+    .sort((a, b) => b.value - a.value);
+
+  if (data.length === 0 || totalNW <= 0) {
+    if (allocationChart) { allocationChart.destroy(); allocationChart = null; }
+    return;
+  }
+
+  if (allocationChart) allocationChart.destroy();
+  
+  const colors = ['#8b5cf6', '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#f97316'];
+  
+  allocationChart = new Chart(canvas.getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: data.map(x => x.name),
+      datasets: [{
+        data: data.map(x => x.value),
+        backgroundColor: colors.slice(0, data.length),
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '70%',
+      plugins: {
+        legend: { position: 'right', labels: { color: '#7d8590', font: {family: 'Inter', size: 11}, boxWidth: 12 } },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              let label = context.label || '';
+              let value = context.parsed;
+              let pct = ((value / totalNW) * 100).toFixed(1);
+              return ` ${label}: ${fmtEur(value)} (${pct}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
 }
 
 function renderTransactions(s) {
@@ -462,12 +537,12 @@ function renderTransactions(s) {
   }).join('');
 }
 
-let chart;
+let lineChart;
 function renderChart(s) {
   const canvas = document.getElementById('chart');
   if (!s.history || s.history.length === 0) {
-    if(chart) { chart.destroy(); chart = null; }
-    canvas.parentElement.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:14px;">Натисни "📸 Snapshot" за графика.</div>';
+    if(lineChart) { lineChart.destroy(); lineChart = null; }
+    canvas.parentElement.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:14px;">Няма история. Натисни "🔄 Цени" или "📸 Ръчен запис".</div>';
     return;
   }
 
@@ -479,8 +554,8 @@ function renderChart(s) {
   const labels = s.history.map(h => h.date);
   const dataNW = s.history.map(h => h.netWorth);
 
-  if (chart) chart.destroy();
-  chart = new Chart(ctx, {
+  if (lineChart) lineChart.destroy();
+  lineChart = new Chart(ctx, {
     type: 'line',
     data: {
       labels,
@@ -722,7 +797,7 @@ window.openAssetDetails = (assetId) => {
     <div style="max-height:150px; overflow-y:auto; margin-bottom:20px;">${txHtml}</div>
 
     <div class="modal-actions">
-      <button class="btn-primary" style="background:var(--surface2); color:var(--text); border:1px solid var(--border);" onclick="openAssetModal('${assetId}')">✎ Редакция на актив</button>
+      <button class="btn-primary" style="background:var(--surface2); color:var(--text); border:1px solid var(--border);" onclick="openAssetModal('${assetId}')">✎ Редакция</button>
       <button class="btn-danger" onclick="delAsset('${assetId}')">Изтрий</button>
     </div>
   `);
@@ -781,7 +856,6 @@ window.saveAssetTx = (assetId, editTxId) => {
   }
 
   saveState(s); closeModal(); render(); toast('Сделка запазена', 'success');
-  // Open details again
   setTimeout(() => openAssetDetails(assetId), 100);
 };
 
@@ -801,7 +875,7 @@ window.delAsset = (assetId) => {
   saveState(s); closeModal(); render(); toast('Актив изтрит', 'success');
 };
 
-// ========== PRICES FETCHING ==========
+// ========== PRICES FETCHING (WITH AUTO SNAPSHOT) ==========
 document.getElementById('fetchPricesBtn').onclick = async () => {
   const btn = document.getElementById('fetchPricesBtn');
   const originalText = btn.textContent;
@@ -828,8 +902,8 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
         const meta = d?.chart?.result?.[0]?.meta;
         if (meta?.regularMarketPrice) {
           finalPrice = meta.regularMarketPrice;
-          if (meta.currency === 'USD') finalPrice *= 0.92; // Approx USD to EUR
-          if (meta.currency === 'GBp' || meta.currency === 'GBX') finalPrice = (meta.regularMarketPrice / 100) * 1.17; // Approx GBP to EUR
+          if (meta.currency === 'USD') finalPrice *= 0.92; 
+          if (meta.currency === 'GBp' || meta.currency === 'GBX') finalPrice = (meta.regularMarketPrice / 100) * 1.17;
         } else throw new Error();
       }
       a.currentPrice = finalPrice;
@@ -839,17 +913,24 @@ document.getElementById('fetchPricesBtn').onclick = async () => {
     }
     await new Promise(r => setTimeout(r, 500));
   }
-  saveState(s); render();
+  
+  saveState(s); 
+  
+  // Auto Snapshot after price update!
+  if (ok > 0) {
+    saveDailySnapshot(s);
+  }
+  
+  render();
   btn.textContent = originalText; btn.disabled = false;
-  toast(`Обновени: ${ok} ${fail > 0 ? '| Грешки: ' + fail : ''}`, fail ? 'error' : 'success');
+  toast(`Обновени: ${ok} ${fail > 0 ? '| Грешки: ' + fail : ''}. Snapshot записан.`, fail ? 'error' : 'success');
 };
 
 // ========== SNAPSHOTS & IMPORT/EXPORT ==========
 document.getElementById('snapBtn').onclick = () => {
   const s = loadState();
-  const p = calcPortfolio(s);
-  s.history.push({ date: todayStr(), netWorth: p.totalNetWorth });
-  saveState(s); render(); toast('Снимка запазена', 'success');
+  saveDailySnapshot(s);
+  render(); toast('Ръчен запис запазен', 'success');
 };
 
 document.getElementById('exportBtn').onclick = () => {
