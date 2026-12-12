@@ -109,7 +109,8 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
 
 /* ASSETS */
 .asset-group{margin-bottom:24px}
-.asset-group-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px;}
+.asset-group-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px;align-items:center;}
+.asset-group-title img{width:18px;height:18px;vertical-align:middle;margin-right:4px;margin-top:-2px;}
 .asset-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 .asset-card:active{background:var(--border)}
 .asset-info{flex:1;padding-right:10px}
@@ -278,7 +279,8 @@ const CATEGORIES = {
   other: { label: 'Други', icon: '📦' }
 };
 const ASSET_TYPES = {
-  crypto: { label: 'Крипто', icon: '₿' },
+  // Тук е магията - сложих SVG иконка на Биткойн
+  crypto: { label: 'Крипто', icon: '<img src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/svg/color/btc.svg" alt="BTC">' },
   stock: { label: 'Акции', icon: '📈' },
   etf: { label: 'ETF', icon: '📊' },
   gold: { label: 'Злато/Петрол', icon: '🥇' }
@@ -606,6 +608,7 @@ function renderAssets(s, details, totalNW) {
     const typeMeta = ASSET_TYPES[type] || { label: type, icon: '💼' };
     const groupTotal = assets.reduce((sum, a) => sum + details[a.id].currentValue, 0);
     
+    // Тук иконката се вкарва като HTML
     html += `<div class="asset-group">
       <div class="asset-group-title">
         <span>${typeMeta.icon} ${typeMeta.label}</span>
@@ -1103,7 +1106,7 @@ window.openAssetModal = (editId = null) => {
     <div class="field">
       <label>Тип</label>
       <select id="aType">
-        ${Object.entries(ASSET_TYPES).map(([k,v]) => `<option value="${k}" ${a?.type === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}
+        ${Object.entries(ASSET_TYPES).map(([k,v]) => `<option value="${k}" ${a?.type === k ? 'selected' : ''}>${v.label}</option>`).join('')}
       </select>
     </div>
     <div class="field">
